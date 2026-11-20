@@ -1,45 +1,48 @@
-# Connect your agent to Planly
+# Planly agent integration
 
 **English** · [简体中文](README.zh-CN.md)
 
-Use Planly Planning Assistant in your agent to find out which solvers your account can use. Clients that support Skills and remote MCP can install the standalone Skill and connect to Planly Gateway. If your platform offers a Planly plugin or app, you can enable it from the platform's marketplace.
+Planly provides solvers for field service dispatch, route planning, and scheduling. Use this guide to connect the current client to Planly Gateway and check which solvers the user's account can access.
 
-## Copy this prompt into your agent
+## Start setup
 
-For local use, open this repository in your agent's workspace. Once the repository is public on GitHub, you can also share the same prompt with someone who has no local copy.
+Send this prompt in the client you want to connect. For local use, open the repository in the agent's workspace first. Once the repository is public on GitHub, you can share the same prompt outside that workspace.
 
 ```text
-Please connect Planly Planning Assistant to the agent I'm using. If planly-agent-connect is already in this workspace, read its README.md. The same instructions are available from the project entry point on GitHub.
+Connect this client to Planly using the README in the local planly-agent-connect checkout or at the GitHub address below. If I need to click or sign in, show me where. Finish with a read-only check and tell me which solvers my account can use.
 https://github.com/servforce/planly-agent-connect/blob/main/README.md
-Choose the setup for my client and reuse any existing Planly configuration. If I need to click a button or sign in to authorize access, show me where. Then use the Planly connection to check which solvers my account can use and tell me the result. Limit this request to setup and that read-only check.
 ```
+
+If you are the agent that received this prompt, start at [Inspect the current client](#inspect-the-current-client).
+
+## Inspect the current client
+
+1. Identify the client and how it is running, such as a desktop app, web app, CLI, or IDE. Check which Skills, plugins, and MCP connections are already enabled in this workspace.
+2. For a platform integration, identify the connection supplied by the Planly plugin, app, or connector. For standalone setup, check whether the `planly-solver` Skill is loaded. Separately, check the registered MCP server URL against the [packaged Gateway endpoint](skills/planly-solver/config/system-endpoint.json).
+3. Reuse matching components. If everything for this route is present, go straight to [Verify the connection](#verify-the-connection). If something is missing, follow the matching guide below. If a configuration conflicts or you cannot identify the intended connection, clarify that point with the user before changing it.
 
 ## Choose a setup guide
 
-Check which client is running and which Planly Skills, plugins, or connections it already has. If you find a connection, verify that it belongs to Planly and run the read-only check before adding anything missing. For a first-time setup, use the client's native integration when available. Otherwise, use the general guide if the client meets its requirements. Ask the user to clarify only if you cannot identify the client or tell which service owns the connection.
+Use the guide for the current client. For other clients, use the default Skill + MCP route if they meet its requirements. If no route fits, tell the user which capability is missing.
 
-| Client | When to use this route | Guide (in Chinese) |
+| Client or capability | Action | Guide (in Chinese) |
 | --- | --- | --- |
-| Any compatible agent | The client can load a complete Skill, register a remote HTTP MCP server, and use an OAuth client registered for it. | [Standalone Skill and remote MCP](docs/integrations/generic.md) |
-| Codex CLI or IDE | The standalone Skill includes a configuration script. If the Planly Plugin is already installed, use its bundled connection. | [Codex](docs/integrations/codex.md) |
-| ChatGPT desktop | Use the Planly plugin if your desktop client supports plugins and your workspace makes it available. | [Desktop plugin](docs/integrations/chatgpt.md#桌面插件) |
-| ChatGPT web | Select your workspace's existing Planly connection. A user with permission to configure the workspace can also add a remote MCP server. | [Web connection](docs/integrations/chatgpt.md#网页端连接) |
-| WorkBuddy | Use the published **Planly Planning Assistant** connector. The Buddy app is a separate entry point once it is released to your account. | [WorkBuddy](docs/integrations/workbuddy.md) |
+| General client with Skill support, remote HTTP MCP, and compatible OAuth | Install the complete [planly-solver Skill](skills/planly-solver/) and register the remote MCP connection. For installers that take a GitHub URL, use the [pinned v1.3.13 directory](https://github.com/servforce/planly-plugin/tree/v1.3.13/plugins/planly/skills/planly-solver). | [Standalone setup](docs/integrations/generic.md) |
+| Codex CLI or IDE | Use the installed Planly Plugin's connection if present. For a standalone Skill, use the bundled Codex script to add missing configuration. | [Codex](docs/integrations/codex.md) |
+| ChatGPT desktop with plugin support | Enable the Planly plugin available to the workspace and use its bundled connection. | [Desktop plugin](docs/integrations/chatgpt.md#桌面插件) |
+| ChatGPT web | Select the workspace's Planly connection. If one is needed, direct someone with setup permission to the custom MCP settings. | [Web connection](docs/integrations/chatgpt.md#网页端连接) |
+| WorkBuddy | Use the published **Planly Planning Assistant** connector. If the Buddy app has been released to this account, open it and use its built-in connector. | [WorkBuddy](docs/integrations/workbuddy.md) |
+
+Complete the steps the client allows. When a step requires a user click or OAuth consent, give the exact button or menu for that client. The user signs in and grants access in the client's authorization window. Resume the check when they finish.
 
 ## Verify the connection
 
-Find `gateway.image_versions.list_available` in the tool catalog for the current Planly connection. The host may add a prefix to the name. Call the tool and report its result.
+In the Planly connection's tool catalog, find the tool corresponding to `gateway.image_versions.list_available`. Call it using the full name shown by the client, including any prefix. Use its response to verify access.
 
-- If the call returns solver versions, confirm the connection and list the versions the account can use.
-- If the call succeeds with an empty list, report “Connected. Your account currently has no available solvers.”
-- If the tool has not loaded, authorization was canceled, or the call fails, tell the user which step stopped and what to do next in their client. Confirm success only after the tool returns a valid result.
+- **Solver versions returned.** Report that the account is connected and list the available solvers.
+- **Successful empty list.** Report “Connected. Your account currently has no available solvers.”
+- **No successful response.** If a tool is missing or the call fails, identify the step and give the next action from the client's guide. If the user canceled authorization, end the attempt there.
 
-This query checks account access. Creating a solve job requires separate confirmation from the user.
+Setup ends with this read-only check. Creating a solve job requires separate user confirmation.
 
-## Skill distribution
-
-This repository includes the complete [planly-solver Skill](skills/planly-solver/), based on Planly's published [v1.3.13](https://github.com/servforce/planly-plugin/tree/v1.3.13/plugins/planly/skills/planly-solver). The platform guides explain where to enable marketplace plugins and the Buddy app. The publisher keeps the original marketplace submission packages in its internal archive.
-
-From the repository root, maintainers can run `python3 -m unittest discover -s tests` to test the bundled Codex configuration script in temporary directories.
-
-When the setup prompt, platform entry points, verification criteria, or Skill version change, update both READMEs in the same commit.
+[Maintainer notes](CONTRIBUTING.md)

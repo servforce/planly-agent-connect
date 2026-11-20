@@ -2,44 +2,47 @@
 
 [English](README.md) · **简体中文**
 
-把 Planly 规划助理接入你正在使用的 Agent。支持 Skill 和远程 MCP 的客户端可以安装通用 Skill，通过 Planly Gateway 查询账号可用的求解能力。提供原生插件或应用的平台也可以从自己的市场接入。
+Planly 为现场派工、路线规划和排程提供求解服务。本指南供 Agent 将当前客户端接入 Planly Gateway，并查询用户账号可用的求解能力。
 
-## 复制给 Agent
+## 发起接入
 
-本地使用时先打开这个仓库。仓库公开发布到 GitHub 后，可以直接转发同一段提示词。
+在要接入的客户端中发送下面的提示词。本地使用时先在 Agent 工作区打开本仓库。仓库公开发布到 GitHub 后，也可以把同一段提示词转发到其他客户端。
 
 ```text
-请帮我接入 Planly 规划助理。当前工作区已有 planly-agent-connect 时，请读取它的 README.zh-CN.md。也可以打开以下 GitHub 入口，选择「简体中文」。
+请按本地 planly-agent-connect 仓库的 README.zh-CN.md 或下方 GitHub 入口的说明，把当前客户端接入 Planly。需要我点击或登录授权时，请指明入口。最后做一次只读查询，告诉我账号有哪些可用的求解能力。
 https://github.com/servforce/planly-agent-connect/blob/main/README.md
-按说明为当前客户端选择接入方式，复用已有配置。需要我点击或登录授权时，请给我具体入口。完成后实际查询我的账号有哪些可用的求解能力。本次仅做接入和只读查询。
 ```
+
+如果你是收到这段提示词的 Agent，请直接从[检查当前环境](#检查当前环境)开始执行。
+
+## 检查当前环境
+
+1. 确认当前客户端及其运行方式，例如桌面端、网页端、CLI 或 IDE。查看当前工作区已启用的 Skill、插件和 MCP 连接。
+2. 使用平台原生接入时，确认连接由 Planly 插件、应用或连接器提供。使用独立 Skill 时，分别检查 `planly-solver` 是否已加载，以及 MCP 连接是否指向[随包配置](skills/planly-solver/config/system-endpoint.json)中的 Gateway 地址。
+3. 复用匹配的配置。所需组件已齐备时直接[验证连接](#验证连接)。有缺项时按下表选择手册并补齐。若配置冲突或无法确定应使用哪条连接，先请用户确认该项，再修改配置。
 
 ## 选择接入方式
 
-先检查当前客户端及已有的 Planly Skill、插件和连接，核对连接归属。已有可信连接时先做只读查询，并按所选路线补齐缺项。首次接入时，有可用原生入口的平台使用自己的手册，其他满足条件的客户端走通用流程。只有无法判断客户端或连接归属时，才请用户确认。
+按当前客户端选择手册。未单列的客户端满足通用条件时，走默认的 Skill + MCP 路线。如果没有适用路线，向用户说明具体缺少哪项能力。
 
-| 当前客户端 | 接入入口与适用条件 | 操作手册 |
+| 适用客户端或条件 | Agent 执行的动作 | 操作手册 |
 | --- | --- | --- |
-| 通用 Agent | 能加载完整 Skill、注册远程 HTTP MCP 并使用匹配的 OAuth 客户端 | [安装独立 Skill 并连接 MCP](docs/integrations/generic.md) |
-| Codex CLI / IDE | 独立 Skill 可使用随包配置脚本。已安装 Planly Plugin 时使用插件自带连接 | [Codex](docs/integrations/codex.md) |
-| ChatGPT 桌面端 | 在支持插件的客户端使用工作区可见的 Planly 插件 | [桌面插件](docs/integrations/chatgpt.md#桌面插件) |
-| ChatGPT 网页端 | 选择工作区已启用的 Planly 连接，或由获准配置者接入远程 MCP | [网页端连接](docs/integrations/chatgpt.md#网页端连接) |
-| WorkBuddy | 使用已发布的「Planly 规划助理」连接器，Buddy 应用按分发状态开放 | [WorkBuddy](docs/integrations/workbuddy.md) |
+| 通用 Agent，支持 Skill、远程 HTTP MCP 和匹配的 OAuth 客户端 | 安装完整的 [planly-solver Skill](skills/planly-solver/) 并登记远程 MCP。安装器需要 GitHub 地址时，使用[固定版本 v1.3.13 的目录](https://github.com/servforce/planly-plugin/tree/v1.3.13/plugins/planly/skills/planly-solver)。 | [通用接入](docs/integrations/generic.md) |
+| Codex CLI 或 IDE | 已安装 Planly Plugin 时使用其自带连接。独立安装 Skill 时使用随包的 Codex 脚本补齐配置。 | [Codex](docs/integrations/codex.md) |
+| 支持插件的 ChatGPT 桌面端 | 启用当前工作区可用的 Planly 插件，使用插件自带连接。 | [桌面插件](docs/integrations/chatgpt.md#桌面插件) |
+| ChatGPT 网页端 | 选择工作区的 Planly 连接。需要新增时，引导有配置权限的人员打开自定义 MCP 设置。 | [网页端连接](docs/integrations/chatgpt.md#网页端连接) |
+| WorkBuddy | 使用已发布的 **Planly 规划助理**连接器。如果 Buddy 应用已正式向当前账号开放，可打开应用并使用其内置连接器。 | [WorkBuddy](docs/integrations/workbuddy.md) |
+
+直接完成客户端允许执行的步骤。需要用户点击或 OAuth 授权时，给出当前客户端的具体按钮或菜单。由用户在客户端打开的授权窗口中登录并同意，完成后继续验证。
 
 ## 验证连接
 
-从当前 Planly 连接的工具目录找到 `gateway.image_versions.list_available` 对应的实际工具名，调用它并告诉用户查询结果。宿主可能会给工具名添加前缀。
+在 Planly 连接的工具目录中找到 `gateway.image_versions.list_available` 对应的工具。使用客户端显示的完整工具名（含前缀）发起只读调用，根据返回结果确认账号的访问情况。
 
-- 返回列表时，说明已接通并列出账号可用的求解能力。
-- 返回合法空列表时，说明「已连接，当前账号暂无可用的求解能力」。
-- 工具未加载、授权取消或查询报错时，说明卡在哪一步，并给出该客户端的下一步操作。成功以实际工具返回为准。
+- **返回可用版本。** 告知用户已接通，并列出账号可用的求解能力。
+- **成功返回空列表。** 告知用户「已连接，当前账号暂无可用的求解能力」。
+- **未取得成功响应。** 工具未加载或调用失败时，说明卡在哪一步，并给出平台手册中的下一步操作。若用户取消授权，本次尝试到此结束。
 
-此查询仅验证账号访问权限。求解任务由用户另行确认后创建。
+完成只读查询后，结束接入流程。创建求解任务需要用户另行确认。
 
-## Skill 分发
-
-本仓库提供完整的 [planly-solver](skills/planly-solver/)，当前基于 Planly 已发布的 [v1.3.13](https://github.com/servforce/planly-plugin/tree/v1.3.13/plugins/planly/skills/planly-solver)。市场插件和 Buddy 的启用入口由对应平台手册维护。各平台原始提审包由发布方内部归档。
-
-维护者可在仓库根目录运行 `python3 -m unittest discover -s tests`，在临时目录中验证随包的 Codex 配置脚本。
-
-修改接入提示词、平台入口、验证标准或 Skill 版本时，请在同一次提交中更新中英文 README。
+[仓库维护说明](CONTRIBUTING.md)

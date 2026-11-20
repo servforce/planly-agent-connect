@@ -1,0 +1,7 @@
+# Maintaining the Planly agent integration
+
+Update the English and Chinese READMEs in the same commit when the shared setup prompt, platform entry points, verification criteria, or pinned Skill version changes. Keep client-specific steps in the corresponding [setup guide](docs/integrations/).
+
+For marketplace plugins and Buddy apps, document the user-facing entry point and its availability. The publisher keeps the original marketplace submission packages in its internal archive.
+
+Run `python3 -m unittest discover -s tests` from the repository root to test the bundled Codex configuration script in temporary directories.
