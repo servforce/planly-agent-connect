@@ -1,45 +1,45 @@
-# Planly Agent 接入
+# Connect your agent to Planly
 
-**简体中文** · [English](README.en.md)
+**English** · [简体中文](README.zh-CN.md)
 
-把 Planly 规划助理接入你正在使用的 Agent。支持 Skill 和远程 MCP 的客户端可以安装通用 Skill，通过 Planly Gateway 查询账号可用的求解能力。提供原生插件或应用的平台也可以从自己的市场接入。
+Use Planly Planning Assistant in your agent to find out which solvers your account can use. Clients that support Skills and remote MCP can install the standalone Skill and connect to Planly Gateway. If your platform offers a Planly plugin or app, you can enable it from the platform's marketplace.
 
-## 复制给 Agent
+## Copy this prompt into your agent
 
-本地使用时先打开这个仓库。仓库公开发布到 GitHub 后，可以直接转发同一段提示词。
+For local use, open this repository in your agent's workspace. Once the repository is public on GitHub, you can also share the same prompt with someone who has no local copy.
 
 ```text
-请帮我接入 Planly 规划助理。当前工作区已有 planly-agent-connect 时，请读取它的 README.md。也可以从以下 GitHub 地址读取同一份说明。
+Please connect Planly Planning Assistant to the agent I'm using. If planly-agent-connect is already in this workspace, read its README.md. The same instructions are available from the project entry point on GitHub.
 https://github.com/servforce/planly-agent-connect/blob/main/README.md
-按说明为当前客户端选择接入方式，复用已有配置。需要我点击或登录授权时，请给我具体入口。完成后实际查询我的账号有哪些可用的求解能力。本次仅做接入和只读查询。
+Choose the setup for my client and reuse any existing Planly configuration. If I need to click a button or sign in to authorize access, show me where. Then use the Planly connection to check which solvers my account can use and tell me the result. Limit this request to setup and that read-only check.
 ```
 
-## 选择接入方式
+## Choose a setup guide
 
-先检查当前客户端及已有的 Planly Skill、插件和连接，核对连接归属。已有可信连接时先做只读查询，并按所选路线补齐缺项。首次接入时，有可用原生入口的平台使用自己的手册，其他满足条件的客户端走通用流程。只有无法判断客户端或连接归属时，才请用户确认。
+Check which client is running and which Planly Skills, plugins, or connections it already has. If you find a connection, verify that it belongs to Planly and run the read-only check before adding anything missing. For a first-time setup, use the client's native integration when available. Otherwise, use the general guide if the client meets its requirements. Ask the user to clarify only if you cannot identify the client or tell which service owns the connection.
 
-| 当前客户端 | 接入入口与适用条件 | 操作手册 |
+| Client | When to use this route | Guide (in Chinese) |
 | --- | --- | --- |
-| 通用 Agent | 能加载完整 Skill、注册远程 HTTP MCP 并使用匹配的 OAuth 客户端 | [安装独立 Skill 并连接 MCP](docs/integrations/generic.md) |
-| Codex CLI / IDE | 独立 Skill 可使用随包配置脚本。已安装 Planly Plugin 时使用插件自带连接 | [Codex](docs/integrations/codex.md) |
-| ChatGPT 桌面端 | 在支持插件的客户端使用工作区可见的 Planly 插件 | [桌面插件](docs/integrations/chatgpt.md#桌面插件) |
-| ChatGPT 网页端 | 选择工作区已启用的 Planly 连接，或由获准配置者接入远程 MCP | [网页端连接](docs/integrations/chatgpt.md#网页端连接) |
-| WorkBuddy | 使用已发布的「Planly 规划助理」连接器，Buddy 应用按分发状态开放 | [WorkBuddy](docs/integrations/workbuddy.md) |
+| Any compatible agent | The client can load a complete Skill, register a remote HTTP MCP server, and use an OAuth client registered for it. | [Standalone Skill and remote MCP](docs/integrations/generic.md) |
+| Codex CLI or IDE | The standalone Skill includes a configuration script. If the Planly Plugin is already installed, use its bundled connection. | [Codex](docs/integrations/codex.md) |
+| ChatGPT desktop | Use the Planly plugin if your desktop client supports plugins and your workspace makes it available. | [Desktop plugin](docs/integrations/chatgpt.md#桌面插件) |
+| ChatGPT web | Select your workspace's existing Planly connection. A user with permission to configure the workspace can also add a remote MCP server. | [Web connection](docs/integrations/chatgpt.md#网页端连接) |
+| WorkBuddy | Use the published **Planly Planning Assistant** connector. The Buddy app is a separate entry point once it is released to your account. | [WorkBuddy](docs/integrations/workbuddy.md) |
 
-## 验证连接
+## Verify the connection
 
-从当前 Planly 连接的工具目录找到 `gateway.image_versions.list_available` 对应的实际工具名，调用它并告诉用户查询结果。宿主可能会给工具名添加前缀。
+Find `gateway.image_versions.list_available` in the tool catalog for the current Planly connection. The host may add a prefix to the name. Call the tool and report its result.
 
-- 返回列表时，说明已接通并列出账号可用的求解能力。
-- 返回合法空列表时，说明「已连接，当前账号暂无可用的求解能力」。
-- 工具未加载、授权取消或查询报错时，说明卡在哪一步，并给出该客户端的下一步操作。成功以实际工具返回为准。
+- If the call returns solver versions, confirm the connection and list the versions the account can use.
+- If the call succeeds with an empty list, report “Connected. Your account currently has no available solvers.”
+- If the tool has not loaded, authorization was canceled, or the call fails, tell the user which step stopped and what to do next in their client. Confirm success only after the tool returns a valid result.
 
-此查询仅验证账号访问权限。求解任务由用户另行确认后创建。
+This query checks account access. Creating a solve job requires separate confirmation from the user.
 
-## Skill 分发
+## Skill distribution
 
-本仓库提供完整的 [planly-solver](skills/planly-solver/)，当前基于 Planly 已发布的 [v1.3.13](https://github.com/servforce/planly-plugin/tree/v1.3.13/plugins/planly/skills/planly-solver)。市场插件和 Buddy 的启用入口由对应平台手册维护。各平台原始提审包由发布方内部归档。
+This repository includes the complete [planly-solver Skill](skills/planly-solver/), based on Planly's published [v1.3.13](https://github.com/servforce/planly-plugin/tree/v1.3.13/plugins/planly/skills/planly-solver). The platform guides explain where to enable marketplace plugins and the Buddy app. The publisher keeps the original marketplace submission packages in its internal archive.
 
-维护者可在仓库根目录运行 `python3 -m unittest discover -s tests`，在临时目录中验证随包的 Codex 配置脚本。
+From the repository root, maintainers can run `python3 -m unittest discover -s tests` to test the bundled Codex configuration script in temporary directories.
 
-修改接入提示词、平台入口、验证标准或 Skill 版本时，请在同一次提交中更新中英文 README。
+When the setup prompt, platform entry points, verification criteria, or Skill version change, update both READMEs in the same commit.
