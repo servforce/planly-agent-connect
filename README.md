@@ -1,5 +1,7 @@
 # Planly Agent 接入
 
+**简体中文** · [English](README.en.md)
+
 把 Planly 规划助理接入你正在使用的 Agent。支持 Skill 和远程 MCP 的客户端可以安装通用 Skill，通过 Planly Gateway 查询账号可用的求解能力。提供原生插件或应用的平台也可以从自己的市场接入。
 
 ## 复制给 Agent
@@ -39,3 +41,5 @@ https://github.com/servforce/planly-agent-connect/blob/main/README.md
 本仓库提供完整的 [planly-solver](skills/planly-solver/)，当前基于 Planly 已发布的 [v1.3.13](https://github.com/servforce/planly-plugin/tree/v1.3.13/plugins/planly/skills/planly-solver)。市场插件和 Buddy 的启用入口由对应平台手册维护。各平台原始提审包由发布方内部归档。
 
 维护者可在仓库根目录运行 `python3 -m unittest discover -s tests`，在临时目录中验证随包的 Codex 配置脚本。
+
+修改接入提示词、平台入口、验证标准或 Skill 版本时，请在同一次提交中更新中英文 README。
