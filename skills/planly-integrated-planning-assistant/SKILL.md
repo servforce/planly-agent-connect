@@ -1,11 +1,11 @@
 ---
-name: planly-solver
+name: planly-integrated-planning-assistant
 description: Use Planly Gateway to configure solver access, turn routing, dispatch, scheduling, or resource-planning requirements into a validated solve request, submit and track the job, explain the result, and generate local data-integration tools. Use for Planly planning scenarios and existing solver jobs; do not use for implementing solver algorithms.
 metadata:
   version: "1.3.13"
 ---
 
-# Planly Solver
+# Planly Integrated Planning Assistant
 
 使用一个 Agent 完成场景分析、参数构建、Gateway 求解任务执行和结果解释。把这些能力作为同一求解闭环的内部阶段，不把它们当成独立 Skill 或未来专业 Agent。
 

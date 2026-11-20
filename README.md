@@ -18,7 +18,7 @@ If you are the agent that received this prompt, start at [Inspect the current cl
 ## Inspect the current client
 
 1. Identify the client and how it is running, such as a desktop app, web app, CLI, or IDE. Check which Skills, plugins, and MCP connections are already enabled in this workspace.
-2. For a platform integration, identify the connection supplied by the Planly plugin, app, or connector. For standalone setup, check whether the `planly-solver` Skill is loaded. Separately, check the registered MCP server URL against the [packaged Gateway endpoint](skills/planly-solver/config/system-endpoint.json).
+2. For a platform integration, identify the connection supplied by the Planly plugin, app, or connector. For standalone setup, check whether the `planly-integrated-planning-assistant` Skill is loaded. Separately, check the registered MCP server URL against the [packaged Gateway endpoint](skills/planly-integrated-planning-assistant/config/system-endpoint.json).
 3. Reuse matching components. If everything for this route is present, go straight to [Verify the connection](#verify-the-connection). If something is missing, follow the matching guide below. If a configuration conflicts or you cannot identify the intended connection, clarify that point with the user before changing it.
 
 ## Choose a setup guide
@@ -27,7 +27,7 @@ Use the guide for the current client. For other clients, use the default Skill +
 
 | Client or capability | Action | Guide (in Chinese) |
 | --- | --- | --- |
-| General client with Skill support, remote HTTP MCP, and compatible OAuth | Install the complete [planly-solver Skill](skills/planly-solver/) and register the remote MCP connection. For installers that take a GitHub URL, use the [pinned v1.3.13 directory](https://github.com/servforce/planly-plugin/tree/v1.3.13/plugins/planly/skills/planly-solver). | [Standalone setup](docs/integrations/generic.md) |
+| General client with Skill support, remote HTTP MCP, and compatible OAuth | Install the complete [planly-integrated-planning-assistant Skill](skills/planly-integrated-planning-assistant/) and register the remote MCP connection. If the installer requires a GitHub URL, use this directory at a published commit of this repository. | [Standalone setup](docs/integrations/generic.md) |
 | Codex CLI or IDE | Use the installed Planly Plugin's connection if present. For a standalone Skill, use the bundled Codex script to add missing configuration. | [Codex](docs/integrations/codex.md) |
 | ChatGPT desktop with plugin support | Enable the Planly plugin available to the workspace and use its bundled connection. | [Desktop plugin](docs/integrations/chatgpt.md#桌面插件) |
 | ChatGPT web | Select the workspace's Planly connection. If one is needed, direct someone with setup permission to the custom MCP settings. | [Web connection](docs/integrations/chatgpt.md#网页端连接) |

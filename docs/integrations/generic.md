@@ -4,13 +4,13 @@
 
 ## 安装 Skill
 
-1. 通过客户端的 Skill 管理功能安装完整的 [planly-solver 目录](../../skills/planly-solver/)。使用本地工作区时选择此目录。安装器若需要固定版本的 GitHub 目录地址，可使用与此副本相同的 [v1.3.13 已发布目录](https://github.com/servforce/planly-plugin/tree/v1.3.13/plugins/planly/skills/planly-solver)。
-2. 保留目录中的 `SKILL.md`、公开配置、脚本、`agents/` 和 `references/`。在客户端的已安装技能中确认能找到 `planly-solver`。
-3. 已有同名 Skill 时检查来源与版本。来源一致且版本合适时直接使用。来源或现有连接冲突时，请用户选择要使用的那一项，再修改配置。
+1. 在客户端的 Skill 管理功能中选择本仓库完整的 [planly-integrated-planning-assistant 目录](../../skills/planly-integrated-planning-assistant/)。本地安装可直接选择此目录。安装器若只接受 GitHub 地址，等本仓库公开后，在选定提交中打开该目录并复制其固定链接。
+2. 保留目录中的 `SKILL.md`、公开配置、脚本、`agents/` 和 `references/`。在客户端的已安装技能中确认能找到 `planly-integrated-planning-assistant`。
+3. 已有同名 Skill 时检查来源与版本。来源一致且版本合适时直接使用。从旧的独立 Skill `planly-solver` 迁移时，选用新名称，并复用已经验证的 Gateway 连接。来源或现有连接冲突时，请用户选择要使用的那一项，再修改配置。
 
 ## 连接 Gateway
 
-1. 检查客户端已有的 Planly 连接。确实缺少时，从随包端点配置读取 `origin` 和 `mcp_path`，拼接为远程 MCP URL。在客户端的 **Streamable HTTP** 连接入口登记该地址。当前规范 URL 和 OAuth resource 均为 `https://app.planly.cn/mcp`。[公开端点配置](../../skills/planly-solver/config/system-endpoint.json)
-2. 选择宿主原生 **OAuth**，使用与这个客户端和回调匹配的 OAuth 登记。支持预注册公开客户端、loopback 回调、PKCE 与 resource 的本地宿主可使用随包的公开参数，申请 `gateway:mcp` 和 `offline_access`。使用云端回调的宿主需要与自身登记匹配的客户端参数。缺少受支持的登记或配置入口时，向用户说明具体缺项。[本地公开客户端配置](../../skills/planly-solver/config/oauth-client.json)
+1. 检查客户端已有的 Planly 连接。确实缺少时，从随包端点配置读取 `origin` 和 `mcp_path`，拼接为远程 MCP URL。在客户端的 **Streamable HTTP** 连接入口登记该地址。当前规范 URL 和 OAuth resource 均为 `https://app.planly.cn/mcp`。[公开端点配置](../../skills/planly-integrated-planning-assistant/config/system-endpoint.json)
+2. 选择宿主原生 **OAuth**，使用与这个客户端和回调匹配的 OAuth 登记。支持预注册公开客户端、loopback 回调、PKCE 与 resource 的本地宿主可使用随包的公开参数，申请 `gateway:mcp` 和 `offline_access`。使用云端回调的宿主需要与自身登记匹配的客户端参数。缺少受支持的登记或配置入口时，向用户说明具体缺项。[本地公开客户端配置](../../skills/planly-integrated-planning-assistant/config/oauth-client.json)
 3. 由宿主发起授权，用户在打开的登录页确认。凭据由宿主管理。Agent 无法打开设置时，给出该客户端可见的菜单或按钮，用户操作后继续。
 4. 按宿主提示刷新工具并执行[只读验证](../../README.zh-CN.md#验证连接)。重试时沿用当前连接。若用户取消授权，等待用户再次发起。

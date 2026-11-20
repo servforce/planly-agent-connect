@@ -18,7 +18,7 @@ https://github.com/servforce/planly-integrated-planning-assistant/blob/main/READ
 ## 检查当前环境
 
 1. 确认当前客户端及其运行方式，例如桌面端、网页端、CLI 或 IDE。查看当前工作区已启用的 Skill、插件和 MCP 连接。
-2. 使用平台原生接入时，确认连接由 Planly 插件、应用或连接器提供。使用独立 Skill 时，分别检查 `planly-solver` 是否已加载，以及 MCP 连接是否指向[随包配置](skills/planly-solver/config/system-endpoint.json)中的 Gateway 地址。
+2. 使用平台原生接入时，确认连接由 Planly 插件、应用或连接器提供。使用独立 Skill 时，分别检查 `planly-integrated-planning-assistant` 是否已加载，以及 MCP 连接是否指向[随包配置](skills/planly-integrated-planning-assistant/config/system-endpoint.json)中的 Gateway 地址。
 3. 复用匹配的配置。所需组件已齐备时直接[验证连接](#验证连接)。有缺项时按下表选择手册并补齐。若配置冲突或无法确定应使用哪条连接，先请用户确认该项，再修改配置。
 
 ## 选择接入方式
@@ -27,7 +27,7 @@ https://github.com/servforce/planly-integrated-planning-assistant/blob/main/READ
 
 | 适用客户端或条件 | Agent 执行的动作 | 操作手册 |
 | --- | --- | --- |
-| 通用 Agent，支持 Skill、远程 HTTP MCP 和匹配的 OAuth 客户端 | 安装完整的 [planly-solver Skill](skills/planly-solver/) 并登记远程 MCP。安装器需要 GitHub 地址时，使用[固定版本 v1.3.13 的目录](https://github.com/servforce/planly-plugin/tree/v1.3.13/plugins/planly/skills/planly-solver)。 | [通用接入](docs/integrations/generic.md) |
+| 通用 Agent，支持 Skill、远程 HTTP MCP 和匹配的 OAuth 客户端 | 安装完整的 [planly-integrated-planning-assistant Skill](skills/planly-integrated-planning-assistant/) 并登记远程 MCP。安装器需要 GitHub 地址时，使用本仓库已发布提交中该目录的固定链接。 | [通用接入](docs/integrations/generic.md) |
 | Codex CLI 或 IDE | 已安装 Planly Plugin 时使用其自带连接。独立安装 Skill 时使用随包的 Codex 脚本补齐配置。 | [Codex](docs/integrations/codex.md) |
 | 支持插件的 ChatGPT 桌面端 | 启用当前工作区可用的 Planly 插件，使用插件自带连接。 | [桌面插件](docs/integrations/chatgpt.md#桌面插件) |
 | ChatGPT 网页端 | 选择工作区的 Planly 连接。需要新增时，引导有配置权限的人员打开自定义 MCP 设置。 | [网页端连接](docs/integrations/chatgpt.md#网页端连接) |

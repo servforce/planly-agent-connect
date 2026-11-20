@@ -15,7 +15,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 
-SKILL = Path(__file__).resolve().parents[1] / "skills/planly-solver"
+SKILL = Path(__file__).resolve().parents[1] / "skills/planly-integrated-planning-assistant"
 SCRIPT = SKILL / "scripts/configure_codex_gateway_mcp.py"
 SYSTEM_ENDPOINT = SKILL / "config/system-endpoint.json"
 PAT = "gwpat_xxx"
