@@ -10,4 +10,4 @@
 
 ## 使用 Buddy 应用
 
-应用正式开放并对当前账号可见后，从 WorkBuddy 的 **发现应用** 搜索 **Planly 规划助理**，或使用组织分配的正式入口。首次进入时按页面提示授权应用、绑定 Planly 账号，再在应用会话中通过内置连接器完成[只读验证](../../README.zh-CN.md#验证连接)。[WorkBuddy 应用使用说明](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Buddy-App)
+如果当前工作区提供该应用，在 WorkBuddy 的 **发现应用** 中搜索并打开 **Planly 规划助理**，或使用组织分配的入口。首次进入时按页面提示授权应用、绑定 Planly 账号，再在应用会话中通过内置连接器完成[只读验证](../../README.zh-CN.md#验证连接)。[WorkBuddy 应用使用说明](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Buddy-App)
