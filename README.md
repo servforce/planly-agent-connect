@@ -1,4 +1,4 @@
-# Planly Integrated Planning Assistant
+# Planly agent integration
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -9,8 +9,8 @@ Planly provides solvers for field service dispatch, route planning, and scheduli
 Send this prompt in the client you want to connect. For local use, open the repository in the agent's workspace first. Once the repository is public on GitHub, you can share the same prompt outside that workspace.
 
 ```text
-Connect this client to Planly using the README in the local planly-integrated-planning-assistant checkout or at the GitHub address below. If I need to click or sign in, show me where. Finish with a read-only check and tell me which solvers my account can use.
-https://github.com/servforce/planly-integrated-planning-assistant/blob/main/README.md
+Connect this client to Planly using the README in the local planly-agent-connect checkout or at the GitHub address below. If I need to click or sign in, show me where. Finish with a read-only check and tell me which solvers my account can use.
+https://github.com/servforce/planly-agent-connect/blob/main/README.md
 ```
 
 If you are the agent that received this prompt, start at [Inspect the current client](#inspect-the-current-client).

@@ -1,4 +1,4 @@
-# Maintaining Planly Integrated Planning Assistant
+# Maintaining the Planly agent integration
 
 Update the English and Chinese READMEs in the same commit when the shared setup prompt, platform entry points, verification criteria, or pinned Skill version changes. Keep client-specific steps in the corresponding [setup guide](docs/integrations/).
 

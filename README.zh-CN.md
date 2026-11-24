@@ -1,4 +1,4 @@
-# Planly Integrated Planning Assistant 接入指南
+# Planly Agent 接入
 
 [English](README.md) · **简体中文**
 
@@ -9,8 +9,8 @@ Planly 为现场派工、路线规划和排程提供求解服务。本指南供 
 在要接入的客户端中发送下面的提示词。本地使用时先在 Agent 工作区打开本仓库。仓库公开发布到 GitHub 后，也可以把同一段提示词转发到其他客户端。
 
 ```text
-请按本地 planly-integrated-planning-assistant 仓库的 README.zh-CN.md 或下方 GitHub 入口的说明，把当前客户端接入 Planly。需要我点击或登录授权时，请指明入口。最后做一次只读查询，告诉我账号有哪些可用的求解能力。
-https://github.com/servforce/planly-integrated-planning-assistant/blob/main/README.md
+请按本地 planly-agent-connect 仓库的 README.zh-CN.md 或下方 GitHub 入口的说明，把当前客户端接入 Planly。需要我点击或登录授权时，请指明入口。最后做一次只读查询，告诉我账号有哪些可用的求解能力。
+https://github.com/servforce/planly-agent-connect/blob/main/README.md
 ```
 
 如果你是收到这段提示词的 Agent，请直接从[检查当前环境](#检查当前环境)开始执行。
