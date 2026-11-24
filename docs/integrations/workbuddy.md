@@ -1,13 +1,7 @@
 # WorkBuddy 接入
 
-截至 2026 年 11 月 20 日，**Planly 规划助理**连接器 `1.0.1` 已公开发布。Planly Buddy 应用首版配置已提交人工审核。普通用户当前可以从连接器接入。
+在 WorkBuddy 桌面端使用「Planly 规划助理」（Planly Planning Assistant）Buddy 应用。积分查询通过应用内置的 Planly 连接器完成。
 
-## 使用市场连接器
-
-1. 在 WorkBuddy 桌面端的侧栏选择 **专家·技能·连接器 → 连接器**，查找 **Planly 规划助理**（英文名 **Planly Planning Assistant**）。
-2. 点击连接器卡片上的 **＋**，按客户端提示登录并授权 Planly。已经绑定的账号可直接使用卡片上的 **去对话**，也可在对话输入框的连接器菜单中启用它。[WorkBuddy 连接器使用说明](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Connector)
-3. 在启用该连接器的会话中完成[只读验证](../../README.zh-CN.md#验证连接)。若卡片不可见，核对账号所在工作区和可用范围。
-
-## 使用 Buddy 应用
-
-如果当前工作区提供该应用，在 WorkBuddy 的 **发现应用** 中搜索并打开 **Planly 规划助理**，或使用组织分配的入口。首次进入时按页面提示授权应用、绑定 Planly 账号，再在应用会话中通过内置连接器完成[只读验证](../../README.zh-CN.md#验证连接)。[WorkBuddy 应用使用说明](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Buddy-App)
+1. 在 WorkBuddy 左上角打开 **发现应用**，搜索并进入 **Planly 规划助理**。如果当前会话已经在该应用中，直接使用现有会话。若搜索不到，告知用户该应用对当前账号不可见，请应用提供方确认发布及开放范围，本次接入到此结束。[WorkBuddy 应用使用说明](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Buddy-App)
+2. 首次使用时，由用户按提示完成应用授权并绑定 Planly 账号。
+3. 在该应用的会话中通过内置连接器[查询 Planly 积分](../../README.zh-CN.md#验证连接)，将可用积分告诉用户。

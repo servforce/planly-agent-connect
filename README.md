@@ -1,48 +1,46 @@
-# Planly agent integration
+# Connect your agent to Planly
 
 **English** · [简体中文](README.zh-CN.md)
 
-Planly provides solvers for field service dispatch, route planning, and scheduling. Use this guide to connect the current client to Planly and check which solvers the user's account can access.
+Use this guide to connect the agent in the current conversation to Planly and verify access with the account’s credit balance.
 
 ## Start setup
 
-Paste this prompt into the agent you want to connect.
+Send this prompt to the agent you want to connect.
 
 ```text
-Use the GitHub guide below to connect this client to Planly. If I need to click a button or sign in, show me where. Then run a read-only check and tell me which solvers my account can use.
+Planly provides solvers for field service dispatch, route planning, and scheduling.
+Identify my agent platform, follow this guide to connect it to Planly, and tell me how many Planly credits I have available.
 https://github.com/servforce/planly-agent-connect/blob/main/README.md
 ```
 
-If you are the agent that received this prompt, start at [Inspect the current client](#inspect-the-current-client).
-
 ## Inspect the current client
 
-1. Identify the client and how it is running, such as a desktop app, web app, CLI, or IDE. Check which Skills, plugins, and MCP connections are already enabled in this workspace.
-2. For a platform integration, identify the connection supplied by the Planly plugin, app, or connector. For standalone setup, check whether the `planly-integrated-planning-assistant` Skill is loaded. Separately, check the registered MCP server URL against the [Planly MCP endpoint in the Skill configuration](skills/planly-integrated-planning-assistant/config/system-endpoint.json).
-3. Reuse matching components. If everything for this route is present, go straight to [Verify the connection](#verify-the-connection). If something is missing, follow the matching guide below. If a configuration conflicts or you cannot identify the intended connection, clarify that point with the user before changing it.
+Identify the **agent platform** hosting this conversation and the **client** it is running in. Use the app or site name, CLI identity, or IDE extension name shown by the host. For example, the Codex extension in VS Code is **Codex / IDE extension**. If the platform is unclear, or you still need the client type to choose a route, ask only for that missing detail.
 
 ## Choose a setup guide
 
-Use the guide for the current client. For other clients, use the default Skill + MCP route if they meet its requirements. If no route fits, tell the user which capability is missing.
+Match the platform and client to one row. If no dedicated row matches, use general Skill + MCP setup only when the client meets the requirements in the last row. Otherwise, tell the user which capability is missing.
 
-| Client or capability | Action | Guide (in Chinese) |
-| --- | --- | --- |
-| General client with Skill support, remote HTTP MCP, and compatible OAuth | Install the complete [planly-integrated-planning-assistant Skill](skills/planly-integrated-planning-assistant/) and register the remote MCP connection. The setup guide includes a GitHub link pinned to a specific commit. | [Standalone setup](docs/integrations/generic.md) |
-| Codex CLI or IDE | Use the installed Planly Plugin's connection if present. For a standalone Skill, use the bundled Codex script to add missing configuration. | [Codex](docs/integrations/codex.md) |
-| ChatGPT desktop with plugin support | Enable the Planly plugin available to the workspace and use its bundled connection. | [Desktop plugin](docs/integrations/chatgpt.md#桌面插件) |
-| ChatGPT web | Select the workspace's Planly connection. If one is needed, direct someone with setup permission to the custom MCP settings. | [Web connection](docs/integrations/chatgpt.md#网页端连接) |
-| WorkBuddy | Enable **Planly Planning Assistant** in the connector catalog. If the workspace offers the Planly Buddy app, you can also use its built-in connector. | [WorkBuddy](docs/integrations/workbuddy.md) |
+| Agent platform | Client | Recommended setup | Guide (in Chinese) |
+| --- | --- | --- | --- |
+| ChatGPT | Desktop app | Enable the Planly plugin in the plugin directory and use its built-in connection. | [Desktop plugin](docs/integrations/chatgpt.md#桌面插件) |
+| ChatGPT | Web | Use the workspace’s Planly remote MCP connection with OAuth. | [Web connection](docs/integrations/chatgpt.md#网页端连接) |
+| WorkBuddy | Desktop app | Open the **Planly Planning Assistant** Buddy app and use its built-in connector. | [Buddy app](docs/integrations/workbuddy.md) |
+| Codex | Local CLI or IDE extension | Install the standalone Planly Skill and configure MCP with its bundled Codex script. | [Codex](docs/integrations/codex.md) |
+| Other platform or client | Supports Skills, Streamable HTTP MCP, and compatible OAuth | Install the standalone Planly Skill and register its MCP endpoint in the client. | [General setup](docs/integrations/generic.md) |
 
-Complete the steps the client allows. When a step requires a user click or OAuth consent, give the exact button or menu for that client. The user signs in and grants access in the client's authorization window. Resume the check when they finish.
+Reuse components already installed for the selected route. For a plugin or app, confirm that the connection belongs to Planly. For a standalone installation, check that `planly-integrated-planning-assistant` is loaded and that the MCP URL matches the [Skill configuration](skills/planly-integrated-planning-assistant/config/system-endpoint.json). If everything is in place, go straight to verification.
+
+Follow the selected guide for any missing steps. If several connections could belong to the intended account, confirm which one to use. When the user needs to click or authorize access, give the exact menu or button. If the required entry is unavailable, report which entry or permission is missing.
 
 ## Verify the connection
 
-In the Planly connection's tool catalog, find the tool corresponding to `gateway.image_versions.list_available`. Call it using the full name shown by the client, including any prefix. Use its response to verify access.
+In the selected Planly connection, find `gateway.credits.get_me` and call it with `{}` using the full tool name shown by the client.
 
-- **Solver versions returned.** Report that the account is connected and list the available solvers.
-- **Successful empty list.** Report “Connected. Your account currently has no available solvers.”
-- **No successful response.** If a tool is missing or the call fails, identify the step and give the next action from the client's guide. If the user canceled authorization, end the attempt there.
+- If the call succeeds and returns a numeric `available_credits`, confirm that Planly is connected and report that balance. Zero is a successful result.
+- If the tool is missing, the call fails, or the response omits the balance, report that verification is incomplete and give the next step for this connection. If the user cancels authorization, stop.
 
-Setup ends with this read-only check. Creating a solve job requires separate user confirmation.
+Setup ends with the balance check. Creating a solve job requires a separate request and confirmation.
 
 [Maintainer notes](CONTRIBUTING.md)

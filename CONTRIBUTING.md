@@ -2,9 +2,9 @@
 
 Write setup instructions for readers arriving from GitHub. Call the service they connect to **Planly**.
 
-Update the English and Chinese READMEs in the same commit when the shared setup prompt, platform entry points, verification criteria, or pinned Skill version changes. Keep client-specific steps in the corresponding [setup guide](docs/integrations/).
+Keep one short setup prompt for all platforms and one recommended route per platform and client combination. Update both READMEs together and put client-specific steps in the corresponding [setup guide](docs/integrations/).
 
-The standalone Skill is based on the [v1.3.13 source in the Planly Plugin repository](https://github.com/servforce/planly-plugin/tree/v1.3.13/plugins/planly/skills/planly-solver). When syncing upstream changes, keep this repository's Skill directory, frontmatter name, and default invocation aligned on `planly-integrated-planning-assistant`.
+The standalone Skill is based on the [v1.3.13 source in the Planly Plugin repository](https://github.com/servforce/planly-plugin/tree/v1.3.13/plugins/planly/skills/planly-solver). Keep its directory, frontmatter name, and default invocation aligned on `planly-integrated-planning-assistant`. When the connection check changes, update the Skill instructions and both READMEs. Point the [general setup guide](docs/integrations/generic.md) at the commit containing the matching Skill version.
 
 For marketplace plugins and Buddy apps, document the user-facing entry point and its availability. The publisher keeps the original marketplace submission packages in its internal archive.
 

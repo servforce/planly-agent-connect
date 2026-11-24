@@ -1,16 +1,15 @@
 # ChatGPT 接入
 
-在 ChatGPT 插件目录中查找 **Planly**，按当前工作区实际展示的安装或启用入口操作。账号能否使用某个插件取决于客户端支持和工作区分配。[打开 ChatGPT 插件目录](https://chatgpt.com/plugins)
-
 ## 桌面插件
 
-1. 在支持插件的桌面客户端中打开 Planly 插件详情，安装或启用插件。已经安装时打开现有插件。
-2. 选择插件自带的 `planly` MCP 连接。若出现 **Authenticate**，由用户完成 Planly 登录授权。
-3. 在选中该插件的会话里完成[只读验证](../../README.zh-CN.md#验证连接)。目录里找不到插件时，检查当前工作区是否已向该账号开放。通过 GitHub marketplace 使用桌面插件的用户可查看[已有桌面分发说明](https://github.com/servforce/planly-plugin)。
+1. 在 ChatGPT 桌面端的插件目录中搜索 **Planly**，打开插件详情并启用。找不到插件时，告知用户需要工作区管理员确认插件的可用范围。[打开 ChatGPT 插件目录](https://chatgpt.com/plugins)
+2. 选择插件内置的 `planly` MCP 连接。若出现 **Authenticate**，由用户完成 Planly 登录授权。
+3. 在启用了该插件的会话中[查询积分验证接入](../../README.zh-CN.md#验证连接)。[桌面插件适用范围](https://learn.chatgpt.com/docs/enterprise/plugin-management#desktop-only-plugins)
 
 ## 网页端连接
 
-1. 优先使用当前工作区提供的 Planly 连接。在新会话的工具菜单或 `@` 选择器中选中它，按提示登录，再完成[只读验证](../../README.zh-CN.md#验证连接)。
-2. 如果工作区还需要配置连接，由具备权限的人员进入插件目录，通过加号添加自定义 MCP Server，选择 **Server URL** 并填入 `https://app.planly.cn/mcp`。该地址来自 [Planly 公开配置](../../skills/planly-integrated-planning-assistant/config/system-endpoint.json)。
-3. 选择 **OAuth** 和 **User-Defined OAuth Client**。使用专为 ChatGPT 网页端登记的 Client ID 与配套 Secret，核对平台给出的 Callback URL 已登记。Token endpoint auth method 为 `client_secret_post`，申请 `gateway:mcp` 和 `offline_access`。由获准人员在平台配置页填写受控凭据，普通用户只需在已有连接上登录。
-4. 配置者保存并启用连接后，回到第一步，让使用者在自己的账号下验证。桌面 GitHub 包适用于支持其 MCP 清单的桌面宿主，网页端的远程 MCP 提供工具连接。[OpenAI 远程 MCP 说明](https://developers.openai.com/plugins/deploy/connect-chatgpt) · [桌面插件适用范围](https://learn.chatgpt.com/docs/enterprise/plugin-management#desktop-only-plugins)
+使用工作区的 Planly 远程 MCP 连接。工作区已有此连接时，直接执行第 3 步。
+
+1. 由有配置权限的人员打开 ChatGPT 插件目录，点击 **＋ → Add custom MCP server**。选择 **Server URL** 并填入 `https://app.planly.cn/mcp`。[Planly 端点配置](../../skills/planly-integrated-planning-assistant/config/system-endpoint.json)
+2. 选择 **OAuth** 和 **User-Defined OAuth Client**，核对平台显示的 Callback URL 已为 ChatGPT 网页端登记。在平台配置页填写该客户端的 Client ID 和配套 Secret。Token endpoint auth method 选 `client_secret_post`，申请 `gateway:mcp` 和 `offline_access`，保存并启用连接。[OpenAI 远程 MCP 连接说明](https://developers.openai.com/plugins/deploy/connect-chatgpt)
+3. 在新会话输入 `@`，选中工作区的 Planly 连接。由用户登录授权后，在该连接中[查询积分验证接入](../../README.zh-CN.md#验证连接)。
