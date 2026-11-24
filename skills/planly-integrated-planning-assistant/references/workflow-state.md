@@ -101,14 +101,14 @@ evidence:
 
 ## 状态不变量
 
-- `access.connection_status` 只能在 Gateway 只读 tool 成功返回后记为 `connected`；仅发现客户端配置不等于连接成功。
+- 仅在当前 Planly 连接的 `gateway.credits.get_me` 成功返回数值 `available_credits` 后，将 `access.connection_status` 记为 `connected`。余额为 0 也通过验证。
 - `installation_mode` 取 plugin/standalone/unknown，依据宿主安装信息而非工具缺失推断。plugin/unknown 不运行用户级配置脚本；可信连接失效或来源不明时停止，不静默切换账号/端点。
 - `gateway.*` 是逻辑名称；每次工具发现都查询 `ALL_TOOLS` 或实际宿主目录，核对连接归属后记录实际工具名。不得硬编码插件完整命名空间、仅凭后缀信任来源，或用 `startsWith("gateway.")` 判断不可见。仅独立 Skill 的既有连接可按 `mcp__gateway__` 查询。完成查询后才设置 `deferred_catalog_checked` 并增加 `tool_discovery_attempts`。
 - 默认 `auth_mode=oauth`；配置脚本的 `config_status=configured` 不证明登录成功，OAuth 登录成功也不证明本轮已有 tools。只在客户端明确返回授权成功后记录 `oauth_login_status=authorized`，只读 tool 成功后才记录连接成功。
 - 独立 Skill 自动配置只添加缺失的固定端点用户级配置，或补齐同一端点的公开 Client ID、callback、resource 和 scope；写入前确认宿主支持预注册客户端；冲突、显式禁用、项目覆盖或解析失败时停止，不静默覆盖。默认不读取 `.env`、PAT 或 OAuth 凭证存储。
 - 新配置或宿主明确要求认证时发起一次 OAuth，并设置 `oauth_login_attempted=true`。取消、超时或失败后停止，只有用户新动作才重试；认证/网络/权限错误不能统一解释为工具冷启动。
 - 既有配置未改动且首次延迟发现为空时，优先检查宿主认证状态/刷新，必要时设置 `startup_retry_requested=true` 并只在原聊天重试一次；不能因此推断需要重复登录。
-- 用户重试后必须重新查询延迟目录，增加 `tool_discovery_attempts`；成功后清除 `startup_retry_requested` 并静默继续，不使用“已重连”。第二次仍不可见时提示宿主重载/Restart extension 或 CLI 续接，不循环重试。
+- 用户重试后必须重新查询延迟目录，增加 `tool_discovery_attempts`；验证成功后清除 `startup_retry_requested`，继续完成原请求。第二次仍不可见时提示宿主重载/Restart extension 或 CLI 续接，不循环重试。
 - 只有 `apply` 返回 `changed=true` 才设置 `config_changed_in_session=true`；新配置不能误判为冷启动竞态。优先宿主可用重载，缺少热加载能力时如实提示必要的重启。
 - 仅用户明确选择 PAT 时切换兼容路线，只记录其归一化状态，不记录 PAT、OAuth Token、授权码、认证头、原始响应或凭证缓存。
 - 当前会话已验证连接后不重复执行接入引导；只读 tool 后续返回认证或网络错误时使连接状态失效。

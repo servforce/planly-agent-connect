@@ -11,7 +11,7 @@
 
 ## 1. 先发现延迟 tools
 
-`gateway.*` 是逻辑名称。先从宿主实际目录（Codex 的 `ALL_TOOLS`）查找当前 Planly 插件/Gateway 连接的只读 `gateway.image_versions.list_available`。采用目录返回的实际工具名，不硬编码插件完整前缀，不自行构造可调用名称。后缀/描述只能帮助找候选，不能证明来源；核对宿主提供的插件归属、连接端点与业务逻辑名后才可调用。同功能连接多于一个时，优先当前插件连接；无法确认归属时停止并澄清，不把任务/生产数据发给不明服务。
+`gateway.*` 是逻辑名称。先从宿主实际目录（Codex 的 `ALL_TOOLS`）查找当前 Planly 连接的只读积分工具 `gateway.credits.get_me`。采用目录返回的实际工具名，不硬编码插件完整前缀，不自行构造可调用名称。后缀/描述只能帮助找候选，不能证明来源；核对宿主提供的插件归属、连接端点与业务逻辑名后才可调用。同功能连接多于一个时，优先当前插件连接；无法确认归属时停止并澄清，不把任务/生产数据发给不明服务。
 
 下面仅是**已确认的独立 Skill 用户级连接**示例，不用于筛掉插件命名空间：
 
@@ -20,19 +20,25 @@ const gatewayTools = ALL_TOOLS.filter(
   ({ name }) => name.startsWith("mcp__gateway__"),
 );
 if (gatewayTools.some(
-  ({ name }) => name === "mcp__gateway__gateway_image_versions_list_available",
+  ({ name }) => name === "mcp__gateway__gateway_credits_get_me",
 )) {
-  await tools.mcp__gateway__gateway_image_versions_list_available({});
+  const result = await tools.mcp__gateway__gateway_credits_get_me({});
+  const balance = result.structuredContent?.available_credits;
+  if (!result.isError && typeof balance === "number") {
+    text(balance);
+  } else {
+    text(result.content);
+  }
 }
 ```
 
-只读调用成功就静默继续原任务，不再次配置或登录。认证 challenge 才进入 OAuth；网络、权限或服务端错误应按实际原因处理，不能一律重写配置。Plugin 模式从插件连接的实际目录发现相应只读能力。用户发送“重试”后必须重新执行上述发现，不能沿用先前空目录，也不能静默切到另一账号/连接。
+积分工具成功返回数值 `available_credits` 即验证通过，余额为 0 也有效。若宿主以文本提供结果，读取其中的同一字段。连接仅暴露其他工具或成功响应缺少余额时，说明积分验证尚未通过。接入请求直接告知可用积分，业务请求继续原任务。认证 challenge 才进入 OAuth；网络、权限或服务端错误应按实际原因处理，不能一律重写配置。Plugin 模式从插件连接的实际目录发现相应只读能力。用户发送“重试”后必须重新执行上述发现，不能沿用先前空目录，也不能静默切到另一账号/连接。
 
 ## 2. tools 确实不可见：先按安装模式分流
 
 **插件模式到此不进入下列脚本流程。** 检查插件启用状态、OAuth 是否需登录、实际 MCP 是否已加载和宿主是否支持插件 HTTP/OAuth。仅根据宿主给出的提示刷新/重载；能力不支持时报告限制，不以用户级连接、PAT 或旧 App 绕过。直接声明 MCP 的 GitHub 插件当前为 Desktop only，不能声称已接入 ChatGPT 网页端。MCP Apps UI 是否能显示另按 [展示参考](mcp-apps-ui.md) 验证。
 
-以下仅用于**明确的独立 Skill**自动配置：
+以下脚本用于本地 Codex CLI 和 IDE 扩展中已确认的独立 Skill 安装。
 
 下面命令由 Agent 执行，不交给用户执行。`<skill-dir>` 为当前 Skill 的真实路径，`<project-root>` 为当前用户工程根目录。
 
@@ -80,7 +86,7 @@ OAuth 服务端前置条件：Gateway `/mcp/meta` 的 `oauth_enabled=true` 仍�
 - 配置正确、未改动且首次按 `mcp__gateway__` 查询仍不可见时，不据此推断 OAuth 失效；先检查宿主认证状态；宿主不提供状态入口时保留 `unknown`，不能据此假定需要重新登录。没有明确认证 challenge 时，使用可用刷新能力，或只请求用户在当前聊天发送一次“重试”。
 - 用户发送“重试”后必须重新执行上述发现；第二次正确查询仍不可见时才提示 **Restart extension**（IDE）或续接 CLI 会话。不循环重试或凭空声称已授权；宿主报告需要认证时转到 OAuth。
 - 本轮刚变更配置且宿主不能重载时，不进入冷启动重试分支：IDE 直接提示 **Restart extension** 并返回原聊天，CLI 通过 `codex resume` 续接原会话。不要求新建聊天或重新描述业务需求。
-- 登录完成/重载后，调用只读 `gateway.image_versions.list_available`。只有成功才记录 `connected` 并继续原业务意图；不使用“已重连”。若认证失败，仅发起有界 OAuth 修复；网络、权限、scope 和服务错误保留真实原因，不重复写配置。
+- 登录或重载完成后，重新发现并调用 `gateway.credits.get_me`，按第 1 节的余额判定记录 `connected`。若认证失败，仅发起有界 OAuth 修复；网络、权限、scope 和服务错误保留真实原因，不重复写配置。
 
 接入成功时不输出配置报告；失败时只输出必要错误和修复动作。未创建或查询已有任务时不提及 `job_id`。连接成功前不收集生产业务数据。
 

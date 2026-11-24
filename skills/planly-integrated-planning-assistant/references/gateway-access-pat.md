@@ -21,12 +21,12 @@ Skill不从`.env`、命令行参数或会话输入读取或覆盖MCP URL。完�
 
 只有确认Codex CLI/IDE只安装独立Skill且用户明确选择PAT时，才使用后续兼容路线；插件未加载或未授权不满足此条件，不得混用或要求插件用户创建PAT。
 
-## 默认行为：正常时静默继续
+## 验证当前连接
 
-只在配置缺失、配置错误、PAT 未加载、认证失败或网络不可达时提示用户。配置完整并且只读 Gateway tool 成功时，不输出接入报告，直接继续用户原始任务。
+以接入为目标时，验证成功后告知当前账号的可用积分。业务流程中的例行检查成功后继续原任务。失败时说明实际原因。
 
-1. **先发现延迟 tools**：`gateway.image_versions.list_available`等是逻辑名称。ChatGPT从Plugin绑定的 Gateway MCP 连接中发现并调用对应tool；未授权时引导用户连接当前Plugin，不进入PAT流程。Codex可能不在首轮工具列表直接展示可选MCP tools，而只在`ALL_TOOLS`中提供规范化运行时名称；只有Codex表面才按`mcp__gateway__`前缀查询`ALL_TOOLS`，不得用`startsWith("gateway.")`查询运行时目录，也不得仅凭首轮静态列表缺少`gateway.*`判断tools不可见。
-2. **tools 已发现**：优先调用 `mcp__gateway__gateway_image_versions_list_available`（逻辑名称 `gateway.image_versions.list_available`）作为只读验证。成功后静默继续，不输出“已重连”或其他接入报告。
+1. **先发现延迟 tools**：`gateway.credits.get_me`等是逻辑名称。ChatGPT从Plugin绑定的 Gateway MCP 连接中发现并调用对应tool；未授权时引导用户连接当前Plugin，不进入PAT流程。Codex可能不在首轮工具列表直接展示可选MCP tools，而只在`ALL_TOOLS`中提供规范化运行时名称；只有Codex表面才按`mcp__gateway__`前缀查询`ALL_TOOLS`，不得用`startsWith("gateway.")`查询运行时目录，也不得仅凭首轮静态列表缺少`gateway.*`判断tools不可见。
+2. **tools 已发现**：通过已确认的独立连接以 `{}` 调用 `mcp__gateway__gateway_credits_get_me`（逻辑名称 `gateway.credits.get_me`）。成功返回数值 `available_credits` 即通过，余额为 0 也有效。
 3. **tools 确实不可见**：只有按 `mcp__gateway__` 正确查询延迟工具目录仍无结果，才识别当前是 VS Code Codex IDE 还是 Codex CLI，然后只执行对应路线。
 4. **VS Code Codex IDE**：运行 `configure_codex_gateway_mcp.py status`，项目 `.env` 有 PAT 时紧接着运行 `verify`。`verify` 使用 `system-endpoint.json` 派生的受信 Gateway MCP URL 发送无业务数据的 `initialize`，只返回归一化状态；不要求用户运行终端命令。只有 `authenticated` 才继续本地配置或冷启动判断。状态完整、PAT 已验证、当前会话未执行 `apply` 且首次正确查询仍不可见时，才视为可能的 MCP 冷启动竞态，只请求用户在当前聊天发送一次“重试”，不提示重启扩展。下一轮必须先再次按 `mcp__gateway__` 查询并重新运行 `verify`；发现后执行只读验证并继续原任务，第二次正确查询仍不可见时才提示 **Restart extension**。
 5. **Codex CLI**：使用 `codex mcp get gateway --json` 检查配置，并用 `check_gateway_pat.py` 检查环境变量或 `.env` 来源；不直接打印 `~/.codex/config.toml`。
@@ -43,21 +43,7 @@ Skill不从`.env`、命令行参数或会话输入读取或覆盖MCP URL。完�
 
 VS Code 扩展不会自动加载项目 `.env`。Agent 必须运行下列内置脚本，而不是让用户执行命令。
 
-在运行状态脚本前，先在 Codex code-mode 的延迟目录完成一次实际发现。等价逻辑如下；运行时调用名使用 `mcp__gateway__` 前缀，文档中的 `gateway.*` 只表达用户级能力边界：
-
-```javascript
-const gatewayTools = ALL_TOOLS.filter(
-  ({ name }) => name.startsWith("mcp__gateway__"),
-);
-
-if (gatewayTools.some(
-  ({ name }) => name === "mcp__gateway__gateway_image_versions_list_available",
-)) {
-  await tools.mcp__gateway__gateway_image_versions_list_available({});
-}
-```
-
-若发现 `mcp__gateway__gateway_image_versions_list_available`，立即调用对应只读 tool。只有 `gatewayTools` 为空时才继续下面的配置状态检查。用户发送“重试”后必须重新执行上述发现，不得沿用上一轮空结果。
+运行状态脚本前，按[工具发现示例](gateway-access.md#1-先发现延迟-tools)检查受信用户级连接的延迟工具目录，并调用积分工具。只有该连接的工具目录为空时才继续下面的配置检查。若目录中缺少积分工具，告知用户缺项。用户发送“重试”后重新查询目录。
 
 本地只读检查：
 
@@ -86,7 +72,7 @@ python3 <skill-dir>/scripts/configure_codex_gateway_mcp.py verify --auth pat --p
 
 > Gateway 工具尚未在本轮加载完成。请在当前聊天发送“重试”，我会继续原任务。
 
-记录本次启动重试，避免循环提示。用户重试后，先重新按 `mcp__gateway__` 查询延迟目录；若 tools 仍不可见则重新运行 `verify`，只有 PAT 仍为 `authenticated` 才继续。若 tools 已发现，调用只读 tool 验证并静默继续，不得使用“已重连”。若第二次正确查询仍不可见且 PAT 仍有效，只输出：
+记录本次启动重试，避免循环提示。用户重试后，先重新按 `mcp__gateway__` 查询延迟目录；若 tools 仍不可见则重新运行 `verify`，只有 PAT 仍为 `authenticated` 才继续。若 tools 已发现，按前述积分查询验证连接并完成原请求。若第二次正确查询仍不可见且 PAT 仍有效，只输出：
 
 > Gateway MCP 配置已存在，但工具仍未载入。请在 **MCP servers** 中点击 **Restart extension**，然后回到当前聊天。
 
@@ -170,7 +156,7 @@ Agent 完成 MCP 配置和 `.env` 自动加载准备后，给出一条续接命�
 
 启动脚本必须把 `resume --last` 原样透传给 `codex`。若能安全获得当前 `CODEX_THREAD_ID`，可用该 ID 代替 `--last` 精确续接，但不得为此读取或遍历其他会话记录。
 
-恢复后保留原对话上下文，首先通过一个只读 Gateway tool 验证连接，成功后直接继续重启前的用户意图。认证失败时检查 PAT 是否完整、过期、吊销，以及是否使用 Gateway PAT 而非其他平台 PAT。
+恢复后保留原对话上下文，先调用 `gateway.credits.get_me` 验证连接，再继续重启前的用户请求。认证失败时检查 PAT 是否完整、过期、吊销，以及是否使用 Gateway PAT 而非其他平台 PAT。
 
 ## 其他客户端配置示例
 
