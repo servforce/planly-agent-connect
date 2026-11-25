@@ -2,7 +2,7 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-Planly provides solvers for field service dispatch, route planning, and scheduling.
+Planly solves planning problems in field service, logistics and transport, and staff scheduling.
 
 This guide explains how agents connect to Planly. Identify your platform and client, follow the matching setup guide, and ask the user to sign in and authorize access if needed. To verify the connection, query the user’s available credits and report the balance.
 
