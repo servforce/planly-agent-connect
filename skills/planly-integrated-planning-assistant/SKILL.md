@@ -1,115 +1,40 @@
 ---
 name: planly-integrated-planning-assistant
-description: Use Planly Gateway to configure solver access, turn routing, dispatch, scheduling, or resource-planning requirements into a validated solve request, submit and track the job, explain the result, and generate local data-integration tools. Use for Planly planning scenarios and existing solver jobs; do not use for implementing solver algorithms.
+description: 在 Planly 中按业务场景进行派工、排班和路线求解，查询任务、解释结果并根据变更重排。用户要求接入 Planly、提出规划需求或查询已有任务时使用。
 metadata:
-  version: "1.3.14"
+  version: "1.3.15"
 ---
 
-# Planly Integrated Planning Assistant
+# Planly 规划助理
 
-使用一个 Agent 完成场景分析、参数构建、Gateway 求解任务执行和结果解释。把这些能力作为同一求解闭环的内部阶段，不把它们当成独立 Skill 或未来专业 Agent。
+通过当前平台的 Planly MCP 连接调用工具。用户要求接入或验证连接时，按需完成 OAuth 授权，用宿主显示的实际工具名以 `{}` 调用 `gateway.credits.get_me`。成功返回数值 `available_credits` 时报告可用积分并结束本次接入，余额为 0 也表示成功。工具缺失、调用失败或未返回余额时，说明验证卡在哪一步。
 
-把 Gateway 视为认证、鉴权、积分、Schema 权威校验、任务状态、调度、归档和审计的唯一可信边界。只负责用户引导、会话草稿、辅助检查、任务操作和公开结果解释。
+### 按用户意图进入流程
 
-## 全局规则
+涉及已有任务时，使用用户指定的任务编号（`job_id`），或沿用会话中能唯一确定的任务。指向不明确时，调用 `gateway.solver_jobs.list` 请用户选定。
 
-- 跟随用户语言；API 字段、错误码、枚举和 tool name 保持原值。
-- 优先使用 Planly Plugin 自带的 MCP 连接和宿主 OAuth；只有明确的独立 Skill 安装才自动配置用户级 Gateway MCP。用户只完成登录授权，不要求准备 PAT、编辑配置或运行配置命令。遵守宿主权限确认，不代替用户同意 OAuth。只有用户明确选择独立接入的 PAT 兼容模式时才使用独立参考；OAuth 失败不得自动降级为 PAT，不读取或输出任何 Token、授权码、密码或凭证缓存。
-- 优先收集脱敏结构和小样本，不要求上传完整生产数据。
-- 不访问管理员接口、Registry、Git、Gateway 数据库、对象存储内部地址、引擎实例、最终引擎请求归档或完整结果文件。
-- 不保存或声称 Gateway 保存了 `request_payload` 原文。只在当前会话或用户明确指定的本地文件中维护草稿。
-- 不实现模型、算法或求解器工程，不自动组合实验、调参或反事实任务。求解能力由选定 ImageVersion 对应的引擎实现。
-- 不直接调用规划引擎；所有求解任务必须通过 Gateway 创建。
-- 解释遵守问题范围守恒和目标守恒：按任务绑定证据回答当前疑问，结论强度与证据相称，不私设目标优先级、不擅称正常拆分为故障或生成无依据的认错叙事；真实异常必须如实报告。
+- 用户**要求新建求解**时，进入下方的新建求解主流程。只询问有哪些可用场景时，调用 `gateway.scenarios.list_available` 后返回列表。
+- 用户**只要求检查资料或估算积分**时，按所问事项答复后结束本轮。例如「看看这张表能不能排，顺便估一下积分」，只需给出检查结果和预计消耗，资料不全时指出缺项。
+- 用户**主动查询积分、近期任务或指定任务状态**时，分别调用 `gateway.credits.get_me`、`gateway.solver_jobs.list` 或 `gateway.solver_jobs.get_detail`，展示相应卡片。宿主不支持卡片时用文字答复。求解流程内核对积分和状态时只使用返回数据。
+- 用户**查看已有任务的求解结果**时，状态未知先按任务编号查询状态，已知成功就直接进入「交付结果」。
+- 用户**查看排程或路线**时，按任务 ID 调用 `gw_gantt` 或 `gw_map` 打开关联卡片。从任务列表点击成功任务的「查看结果」时，在同一轮展示该任务的简报和甘特图。宿主无法展示图表时，用文字返回可用的摘要或状态。
+- 用户**询问安排原因或比较方案**时，进入求解问题解答。明确要求重排时，由这份附文确定原任务和变更范围，再交给场景分析和参数准备。
 
-## 使用时自动配置 Gateway MCP
+### 新建求解主流程
 
-任一需要 Gateway 的路线先检查一次，已连接时直接继续原任务。先按宿主安装信息区分 `plugin`、`standalone` 或 `unknown`，不依据工具缺失猜测安装方式：
+1. **匹配场景并取得版本。** 读取 [场景分析](references/scenario-analysis.md)，调用 `gateway.scenarios.list_available`，按业务目标和硬性规则匹配场景。有歧义时只补问能区分候选的条件，无适用场景时说明缺口并结束准备。选定后用 `scenario_id` 调用 `gateway.scenarios.get_detail`，取得本次的 `scenario_version_id` 和求解要求。
+2. **准备数据与参数。** 按 [参数准备](references/parameter-building.md) 和该版本的 Schema 整理业务数据、运行参数及可调约束。场景需要坐标且地点只有地址时，调用 `gateway.map.geocode_batch`。集中补问必填缺项，有明确选项时用 `gateway.ui.show_choices` 展示 `[ui-通用选择卡片]`。宿主无法展示或回传时改用文字，用户答复后从受影响的步骤继续。
+3. **核对积分。** 按该版本的计费规则和本次参数估算消耗，用 `gateway.credits.get_me` 核对可用积分。计费依据不全时说明缺项，余额不足时给出预计消耗和可用余额，两种情况都暂停创建。
+4. **创建任务。** 参数齐备、没有待选事项且积分充足时，按 Schema 生成请求 JSON，直接调用 `gateway.solver_jobs.create`，提交准备时取得的 `scenario_version_id` 和求解参数。版本不可用、字段校验失败或创建响应不明时，转入[异常处理](#异常处理)。
+5. **跟踪进度。** 将返回的 `job_id` 与当前会话关联，调用 `gateway.solver_jobs.get_detail` 查询一次。未到终态时告知任务编号和当前进度。`canceling` 表示正在处理取消，`pending_confirmation` 时告知用户平台正在核实结果，均沿用原任务编号。宿主支持 Events 时通过 `[events-求解完成通知]` 接收终态，缺少 Events 时在用户后续询问时按原编号续查。
+6. **交付结果。** `succeeded` 时展示完成通知中已有的简报，或按 `job_id` 调用 `gateway.solver_jobs.get_result` 读取业务汇总和可用明细。其他终态告知结束状态和可公开原因。完成通知与补查结果更新原会话中的同一条简报。用户追问方案时按 [结果解答](references/result-explanation.md) 解答，明确要求重排时从原任务和变更条件回到场景分析。
 
-1. 读取 `config/system-endpoint.json`，其 `origin` 和 `mcp_path` 是唯一地址事实源；不得从 `.env`、会话输入或命令行 URL 覆盖。客户端选择按实际宿主，不根据用户业务数据猜测。
-2. 先发现并只读验证：`gateway.*` 是逻辑名称。从宿主目录（Codex 的 `ALL_TOOLS` 包括延迟 tools）查找 `gateway.credits.get_me`，核对工具所属的 Planly 连接后，按宿主列出的实际名称用 `{}` 调用。不得硬编码插件运行时前缀，不得仅凭后缀或描述认定来源；不得用 `startsWith("gateway.")` 判断 tools 不可见。多个候选或来源不明时停止并澄清连接，不混用账号/端点。独立 Skill 的旧用户级连接可以使用 `mcp__gateway__`；插件模式不得因此排除其他合法命名空间。
-3. tools 确实不可见时读取 [Gateway 自动接入](references/gateway-access.md)。`plugin` 模式只检查插件安装、启用、宿主 OAuth 和工具加载，禁止执行用户级 `apply` 创建第二条连接；`unknown` 模式先确认安装来源。其他独立客户端使用宿主原生的远程 MCP 和 OAuth 入口。只有本地 Codex CLI 或 IDE 扩展的 `standalone` 模式才由 Agent 运行 `scripts/configure_codex_gateway_mcp.py status --project-root <project-root>`。先按脚本的 `codex_oauth_support` 确认宿主具备预注册 OAuth 能力；缺失配置或仅缺少公开 OAuth 字段时，简短告知并执行同一脚本的 `apply`，默认 OAuth，不要求 PAT 或用户执行终端命令。从 `config/oauth-client.json` 读取公开 Client ID、回调和 scope；只添加固定 HTTPS 端点的用户级缺失配置或补齐公开字段，保留原工具策略；已有配置、显式禁用或项目覆盖发生冲突时停止，取得用户定向修复决定，不静默覆盖。
-4. 新配置或宿主明确要求登录时由 Agent 发起原生 OAuth；插件模式使用当前插件 MCP 的 Authenticate 入口，不能拿独立连接的登录命令代替。在本地 Codex 的独立 Skill 安装中，有 Codex CLI 时使用 `codex mcp login gateway --scopes gateway:mcp,offline_access`，否则使用宿主认证入口。只让用户完成浏览器登录授权；不读取 `.env` 或 OAuth 凭证缓存，不让用户粘贴 Token。
-5. 首次按实际连接查询仍不可见不等于认证失败；独立 Skill 首次按 `mcp__gateway__` 查询仍不可见也适用。按接入参考检查认证状态、刷新或在原聊天重试一次；不得反复登录。配置/授权刚更新后使用可用重载能力；确需重启时 IDE 提示 **Restart extension**，CLI 续接原会话，不要求重新描述需求。
-6. 配置写入和 OAuth 登录成功都不代表工具已载入。积分工具成功返回数值 `available_credits`（包括 0）时才记录已连接。用户要求接入或查询积分时，直接告知连接结果和可用积分。其他业务请求继续原任务。取消、超时、网络、scope、注册或配置冲突按真实原因停止，不重复写配置或自动降级。
+### 异常处理
 
-## 先路由意图
+- **收到选择回传时**先核对问题标识、所选项和当前待决事项。用户已更正地址后，旧地址卡即使是首次点击也已失效。有效答复只更新受影响的参数，重复答复沿用原请求的提交状态。
+- **授权过期时**引导用户在当前宿主完成 Planly OAuth 登录，授权恢复后继续原请求。Gateway 明确返回权限不足时，说明当前账号无法访问的场景或任务，停止该项操作。
+- **场景版本不可用时**按原 `scenario_id` 重新读取详情，复核参数、预计消耗和可用积分。符合创建条件就直接提交，仅对新增缺项或业务选择补问。已无可用版本时结束准备。准备期间发布新版而原版本仍可用时，继续使用原版本。
+- **字段校验失败且明确未创建任务时**按 Gateway 返回的原因回到参数准备，修正相关字段，复核后继续原求解请求。
+- **创建响应超时、结果不明时**先用 `gateway.solver_jobs.list` 核对。能确定对应任务就按其编号跟踪，仍无法确定时说明情况并暂停重提。
 
-识别当前意图并只进入需要的路线：
-
-1. **首次接入或接入修复**：读取[Gateway 自动接入](references/gateway-access.md)。自动配置 MCP，按需发起 OAuth，并在工具载入后执行只读连接验证。连接成功前不收集生产业务数据。
-2. **新建场景求解**：依次执行场景分析、参数构建、任务执行和结果解释。
-3. **日常数据接入**：先完成场景分析和参数映射，再读取 [日常数据接入](references/data-integration.md) 在用户工程生成转换工具。
-4. **已有任务查询**：取得 `job_id` 后直接读取 [任务执行](references/job-execution.md) 查询；成功任务再进入结果解释。
-5. **已有结果解释**：先验证任务访问和状态，再读取 [结果解释](references/result-explanation.md)。
-6. **历史场景读取／复用**：用户提供任务 ID 或专有配置明确绑定来源任务时，使用 `gateway.solver_jobs.get_scenario` 只传 `job_id`，核对返回来源后读取求解前输入。具体边界见[参数构建](references/parameter-building.md)的历史场景章节。只读获取不等于创建授权。
-7. **已有方案变更**：读取 [工作流状态](references/workflow-state.md) 的业务变更规则，定位基线任务并继承已确认的规则、目标和调整边界；只澄清缺失或冲突，再进入参数构建及新任务确认。地图 / Gantt 按钮产生的是只读展示意图，不是变更或创建授权。
-
-Gateway tools 不可用或只读调用认证失败时，停止其他路线并切换到接入检查与修复。
-
-## 维护统一会话状态
-
-开始任何路线前读取 [工作流状态](references/workflow-state.md)，只维护一份当前事实。严格执行以下失效规则：
-
-- ImageVersion 改变时，清空旧 Schema、字段映射、参数草稿和创建确认。
-- 任一求解字段改变时，提升内部草稿 revision，并立即清空此前确认；revision 不向业务用户展示。
-- Schema 必须来自当前已选定并验证的 ImageVersion 的实时查询结果；默认选定不等于用户已授权创建。
-- 地点编码模式及其校验结果必须来自实时 Schema 和当前草稿，不按镜像名称推断；任一草稿 revision 变化都使地点校验失效。
-- 只有地点校验已通过且绑定当前草稿 revision，并且当前草稿 revision 与用户确认 revision 一致时，才能创建任务。
-- 创建成功后保留 `job_id`；调用结果不明确时不得自动重复创建。
-- 创建成功时把任务与本次已确认输入绑定；变更时保留基线和新任务对应关系，不用当前草稿冒充其他历史任务输入。
-
-## 新建场景求解主流程
-
-### 1. 场景分析与 ImageVersion 选择
-
-读取 [场景分析](references/scenario-analysis.md)。梳理业务场景，实时查询当前用户可用 ImageVersion 及详情。只有一个可用且适配的版本时默认采用并进入参数构建，不单独询问是否使用；明显不适配时停止，适用性不明时只澄清必要业务问题。用户已明确指定版本时验证后采用；多个版本且未指定时再推荐并让用户选择。
-
-用户未指定图商且地点明确时，在所选 ImageVersion 支持的前提下默认采用中国境内 `AMAP`、境外 `HERE`；用户明确指定受支持图商时优先遵照。将使用的镜像、图商及简短推荐依据合并到后续业务回复，不单独要求图商确认、不展示“镜像 + 图商”的组合选择卡。能力冲突、跨境或地点不明时才澄清必要问题；地址解析结果确认和最终创建确认仍保留。本阶段不得推荐约束方案或设置罚分。
-
-### 2. 场景参数构建
-
-读取 [参数构建](references/parameter-building.md)。严格按以下顺序执行：获取当前 ImageVersion 的 `request_schema` → 与创建顶层字段及约束覆盖 Schema 组成内部校验视图 → 按 Schema 理解并收集场景参数 → 在目标、硬规则和可接受取舍足以判断后推荐约束方案及罚分。必要时通过 Gateway 把用户提供的地址解析为候选 POI 并确认，按 Schema 决定地点结构、枚举机器值和可覆盖字段，不硬编码 `plan.pois`、镜像名称、枚举语义、约束罚分，也不擅定 Gateway 默认值。当前 Schema 同时支持集中引用和内嵌地点且明确首选集中结构时，新草稿使用集中引用；已有且全部合法的内嵌草稿可以保持内嵌，混合草稿在确认前按 Schema 转为集中引用。使用网点、仓库或站点时必须按 Schema 提供已确认的有效位置并验证引用；业务不需要且 Schema 不要求时不得构造空位置的占位对象。用户询问其他方案时介绍当前 ImageVersion 返回的全部方案，允许在选定方案基础上按用户要求调整个别开放罚分。完成数据准备、内部字段映射、缺口和风险识别，生成带内部 revision 的创建草稿。必填缺口、未确认关键映射、明显非法值或当前 revision 的地点校验未通过时，不得进入创建确认。
-
-Skill 求解默认开启路线绘制：在当前 Schema 允许且用户未指定时，于确认前显式写入 `request_payload.options.draw_route=true`；保留用户明确提供的合法值。该 Skill 默认行为不改变 Gateway 默认值，资源规格默认标准档，约束模式未指定且无继承设置时初选全面兼顾，确认卡支持强度与约束多组切换，详见同一参考。
-
-### 3. Gateway 求解任务执行
-
-读取 [任务执行](references/job-execution.md)。先确认地点校验状态为 `passed` 且 `checked_revision` 等于当前草稿 revision，再查询积分，简洁展示当前场景、关键规则及预计积分。优先使用支持 `presentation=buttons` 的选择卡提供“确认求解”“修改参数”；不支持时以简短文字确认。按任务执行参考将唯一问题绑定当前草稿及费用，点击有效确认即完成本次用户确认，不再要求打字；修改参数或费用改变使旧确认失效。确认只消费一次，再调用 `gateway.solver_jobs.create`。不向业务用户引用 Skill 文件路径、内部条款或修订号。只有明确返回 `job_id` 和状态才称为任务创建成功；只有状态为 `succeeded` 才称为求解成功。期望求解时长不超过 `PT30S` 时有限等待终态，超过 `PT30S` 时创建后立即返回；均不得紧密轮询。
-
-### 4. 求解结果分析
-
-只有任务成功终态才读取结果摘要、摘要 Schema 和结果入口。按 [结果解释](references/result-explanation.md) 核查，以业务语言说清本次硬约束、相关目标优先级及结果表现，让用户理解优化取舍；得分按解释价值展示。
-
-具体问题按需核对资格、负载、时序及候选安排，用条件准确限定结论，以业务依据收束。默认用姓名、地址和服务类型定位；具体缺口及真实异常须说明，时间和得分语义以任务对应 Schema 为准。
-
-变更结果问答须先读取 [结果解释](references/result-explanation.md)，即使用户已提供全部数据文件也不能跳过。按同一业务 ID 分别比较人员、实际 `sequence` / Schema 定义的顺序及语义已核实的时间，不因插入新单或时间后移猜测其他单顺序改变。未从当前结果摘要 Schema 确认实际服务起止时，只报告已核对的人员、预约窗口、到达 / 离开等具体项；仅在用户追问服务时间或预约保持时指出具体待核对项，不机械追加无关时间尾注，不能笼统称原预约或原工单完全未变；重排优先说明实际变化和保留项，不只重列全部工单。
-
-用户查看任务、地图、Gantt 或工程师路线时，按 [MCP Apps 展示](references/mcp-apps-ui.md) 使用已授权只读 UI。成功结果先用模型可见安全数据回答详情；需要可视化时按意图选择 Gateway 返回的 `map_display_tool_name` 或 `gantt_display_tool_name`，不拼版本工具名。地图下方 Gantt 入口产生新会话意图后，在下一条消息调用最新发现的 Gantt 工具。无 UI 时保留摘要和网页入口，不声称已显示。
-
-结果不可解或质量不满足用户目标时，只提出业务数据或合法参数调整建议。用户决定调整后返回场景分析或参数构建，生成新 revision，并重新经过积分提示和人工确认。
-
-## Gateway tool 边界
-
-使用以下用户级业务 tools：
-
-- `gateway.image_versions.list_available`
-- `gateway.image_versions.get_detail`
-- `gateway.image_versions.get_request_schema`
-- `gateway.image_versions.get_result_summary_schema`
-- `gateway.map.geocode`
-- `gateway.credits.get_me`
-- `gateway.solver_jobs.create`
-- `gateway.solver_jobs.list`
-- `gateway.solver_jobs.get_detail`
-- `gateway.solver_jobs.get_summary`
-- `gateway.solver_jobs.get_scenario`
-- `gateway.solver_jobs.get_result_access`
-
-额外允许当前可信 Gateway 目录中的只读 UI tools：`gateway.ui.show_choices`，以及 Gateway 按任务返回的地图 / Gantt 版本化结果工具。必须与当前目录交叉核对：地图只传 schema 允许的 `job_id` 和可选 `engineer_id`，Gantt 只传 `job_id`；不传 `view`，不自行拼接 `gateway.ui.map_result_...` 或 `gateway.ui.gantt_result_...`。选择卡只传意图；普通选择不等于创建授权。仅已绑定当前草稿和费用的求解确认问题可完成明确用户确认，Agent 仍执行原有创建校验，卡片不直接创建。工具禁用、版本不匹配或权限失效时停止并按展示参考降级，不探测其他版本或账号。
-
-先用只读 tool 获取事实，再推荐、构建或解释。不要把历史经验当作当前用户的镜像、权限、Schema、积分或任务状态。生成到用户工程的日常脚本优先调用 Gateway REST API，不要求运行环境加载 Skill 或 MCP 客户端。
-
-## 阶段输出
-
-每完成一个业务阶段，使用用户容易理解的业务语言说明：已确认事实、当前产物、仍需用户提供的内容和下一步。不把“字段映射”、revision、原始字段路径或机器枚举作为普通用户阶段标题或确认用语。以接入为目标时，告知连接结果和可用积分。业务流程中的接入检查成功后继续原任务，失败时说明原因和修复动作。只有用户要求查询已有任务或 Gateway 已创建任务时才提及 `job_id`。求解完成后提供业务摘要和“点击查看派单路线与排程详情”入口。
+场景有多个可用版本时优先使用有权访问的默认版；仅一个可用版时直接使用。多个可用版且默认版无权访问时请用户选择，并向场景详情传入 scenario_version_id。遇到 SCENARIO_REQUIREMENTS_CHANGED 时重新读取该版本的要求，只补充受影响参数。
