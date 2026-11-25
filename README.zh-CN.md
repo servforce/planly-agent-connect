@@ -15,7 +15,7 @@ Planly 为现场派工、路线规划和排程提供求解服务。
 | 智能体平台 | 运行端 | 推荐接入方式 | 操作手册 |
 | --- | --- | --- | --- |
 | ChatGPT | 桌面端 | 在插件目录启用 Planly 插件，使用插件内置连接。 | [桌面插件](docs/integrations/chatgpt.md#桌面插件) |
-| ChatGPT | 网页端 | 使用工作区的 Planly 远程 MCP 连接，通过 OAuth 授权。 | [网页端连接](docs/integrations/chatgpt.md#网页端连接) |
+| ChatGPT | 网页端 | 在 Plugins 目录选择当前账号可用、支持网页端的 Planly 插件，安装并授权。 | [网页端接入](docs/integrations/chatgpt.md#网页端连接) |
 | WorkBuddy | 桌面端 | 打开「Planly 规划助理」Buddy 应用，使用应用内置连接器。 | [Buddy 应用](docs/integrations/workbuddy.md) |
 | Codex | 本地 CLI、IDE 扩展 | 安装独立 Planly Skill，用随包的 Codex 脚本配置 MCP。 | [Codex](docs/integrations/codex.md) |
 | 其他平台或运行端 | 支持 Skill、Streamable HTTP MCP 和兼容 OAuth | 安装独立 Planly Skill，在客户端登记其 MCP 地址。 | [通用接入](docs/integrations/generic.md) |

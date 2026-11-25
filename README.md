@@ -15,7 +15,7 @@ Match the platform and client to one row. If no dedicated row matches, use gener
 | Agent platform | Client | Recommended setup | Guide (in Chinese) |
 | --- | --- | --- | --- |
 | ChatGPT | Desktop app | Enable the Planly plugin in the plugin directory and use its built-in connection. | [Desktop plugin](docs/integrations/chatgpt.md#桌面插件) |
-| ChatGPT | Web | Use the workspace’s Planly remote MCP connection with OAuth. | [Web connection](docs/integrations/chatgpt.md#网页端连接) |
+| ChatGPT | Web | In the Plugins directory, select a Planly plugin available to your account that supports web use. Install it and authorize access. | [Web setup](docs/integrations/chatgpt.md#网页端连接) |
 | WorkBuddy | Desktop app | Open the **Planly Planning Assistant** Buddy app and use its built-in connector. | [Buddy app](docs/integrations/workbuddy.md) |
 | Codex | Local CLI or IDE extension | Install the standalone Planly Skill and configure MCP with its bundled Codex script. | [Codex](docs/integrations/codex.md) |
 | Other platform or client | Supports Skills, Streamable HTTP MCP, and compatible OAuth | Install the standalone Planly Skill and register its MCP endpoint in the client. | [General setup](docs/integrations/generic.md) |
