@@ -4,6 +4,8 @@
 
 Planly provides solvers for field service dispatch, route planning, and scheduling.
 
+This guide explains how agents connect to Planly. Identify your platform and client, follow the matching setup guide, and ask the user to sign in and authorize access if needed. To verify the connection, query the user’s available credits and report the balance.
+
 ## Inspect the current client
 
 Identify the **agent platform** hosting this conversation and the **client** it is running in. Use the app or site name, CLI identity, or IDE extension name shown by the host. For example, the Codex extension in VS Code is **Codex / IDE extension**. If the platform is unclear, or you still need the client type to choose a route, ask only for that missing detail.
