@@ -2,17 +2,7 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-Use this guide to connect the agent in the current conversation to Planly and verify access with the account’s credit balance.
-
-## Start setup
-
-Send this prompt to the agent you want to connect.
-
-```text
 Planly provides solvers for field service dispatch, route planning, and scheduling.
-Identify my agent platform, follow this guide to connect it to Planly, and tell me how many Planly credits I have available.
-https://github.com/servforce/planly-agent-connect/blob/main/README.md
-```
 
 ## Inspect the current client
 
@@ -30,17 +20,16 @@ Match the platform and client to one row. If no dedicated row matches, use gener
 | Codex | Local CLI or IDE extension | Install the standalone Planly Skill and configure MCP with its bundled Codex script. | [Codex](docs/integrations/codex.md) |
 | Other platform or client | Supports Skills, Streamable HTTP MCP, and compatible OAuth | Install the standalone Planly Skill and register its MCP endpoint in the client. | [General setup](docs/integrations/generic.md) |
 
-Reuse components already installed for the selected route. For a plugin or app, confirm that the connection belongs to Planly. For a standalone installation, check that `planly-integrated-planning-assistant` is loaded and that the MCP URL matches the [Skill configuration](skills/planly-integrated-planning-assistant/config/system-endpoint.json). If everything is in place, go straight to verification.
+Reuse components already installed for the selected route. For a plugin or app, confirm that the connection belongs to Planly. For a standalone installation, check that `planly-integrated-planning-assistant` meets the [version and source requirements](docs/integrations/generic.md#安装-skill), is loaded, and uses the MCP URL in its bundled `config/system-endpoint.json`. If the components are in place and the connection is authorized, go straight to [Verify the connection](#verify-the-connection).
 
 Follow the selected guide for any missing steps. If several connections could belong to the intended account, confirm which one to use. When the user needs to click or authorize access, give the exact menu or button. If the required entry is unavailable, report which entry or permission is missing.
 
+## Sign in
+
+If authorization is required, ask the user to register or sign in on the Planly OAuth page opened by the client. Continue after authorization. If the user cancels, stop setup.
+
 ## Verify the connection
 
-In the selected Planly connection, find `gateway.credits.get_me` and call it with `{}` using the full tool name shown by the client.
-
-- If the call succeeds and returns a numeric `available_credits`, confirm that Planly is connected and report that balance. Zero is a successful result.
-- If the tool is missing, the call fails, or the response omits the balance, report that verification is incomplete and give the next step for this connection. If the user cancels authorization, stop.
-
-Setup ends with the balance check. Creating a solve job requires a separate request and confirmation.
+Find `gateway.credits.get_me` in the current Planly connection and call it with `{}` using the tool name shown by the client. When the call succeeds and returns a numeric `available_credits`, report the balance and finish setup. Zero is a valid balance. If the tool is missing, the call fails, or the balance is missing, tell the user where verification stopped.
 
 [Maintainer notes](CONTRIBUTING.md)

@@ -2,17 +2,7 @@
 
 [English](README.md) · **简体中文**
 
-本指南供智能体将当前会话接入 Planly，并通过查询当前账号的积分余额验证连接。
-
-## 发起接入
-
-把下面这段提示词发给要接入的智能体。
-
-```text
 Planly 为现场派工、路线规划和排程提供求解服务。
-请识别我正在使用的智能体平台，按下面的指南接入 Planly，并告诉我账号有多少可用积分。
-https://github.com/servforce/planly-agent-connect/blob/main/README.md
-```
 
 ## 检查当前环境
 
@@ -30,17 +20,16 @@ https://github.com/servforce/planly-agent-connect/blob/main/README.md
 | Codex | 本地 CLI、IDE 扩展 | 安装独立 Planly Skill，用随包的 Codex 脚本配置 MCP。 | [Codex](docs/integrations/codex.md) |
 | 其他平台或运行端 | 支持 Skill、Streamable HTTP MCP 和兼容 OAuth | 安装独立 Planly Skill，在客户端登记其 MCP 地址。 | [通用接入](docs/integrations/generic.md) |
 
-复用所选方式已有的组件。使用插件或应用时，确认连接属于 Planly。独立安装时，确认 `planly-integrated-planning-assistant` 已加载，并按 [Skill 配置](skills/planly-integrated-planning-assistant/config/system-endpoint.json)核对 MCP 地址。组件齐备时直接验证。
+复用所选方式已有的组件。使用插件或应用时，确认连接属于 Planly。独立安装时，按[安装说明](docs/integrations/generic.md#安装-skill)核对 `planly-integrated-planning-assistant` 的来源和版本，确认 Skill 已加载，再按随包的 `config/system-endpoint.json` 核对 MCP 地址。组件齐备且已授权时，直接[验证连接](#验证连接)。
 
 按所选手册补齐缺项。若有多个连接且无法确定目标账号，先向用户确认应使用哪个连接。需要用户点击或授权时，给出具体菜单或按钮。当前工作区没有对应入口时，指出缺少的入口或权限。
 
+## 登录
+
+需要授权时，请用户在客户端打开的 Planly OAuth 页面注册或登录。授权完成后继续验证。若用户取消授权，结束本次接入。
+
 ## 验证连接
 
-在选定的 Planly 连接中找到 `gateway.credits.get_me`，使用客户端显示的完整工具名，以 `{}` 为参数调用。
-
-- 调用成功且返回数值 `available_credits` 时，告知用户已接入 Planly，并报告可用积分。余额为 0 也表示验证成功。
-- 工具不可见、调用失败或响应中缺少余额时，告知用户尚未完成验证，并给出修复当前连接的下一步。用户取消授权时结束本次接入。
-
-本次接入在积分查询后结束。创建求解任务需要用户另行提出并确认。
+在当前 Planly 连接中找到 `gateway.credits.get_me`，用客户端显示的工具名和空参数 `{}` 调用。成功返回数值 `available_credits` 时，报告可用积分并结束接入，余额为 0 也表示成功。工具缺失、调用失败或未返回余额时，说明验证卡在哪一步。
 
 [仓库维护说明](CONTRIBUTING.md)
