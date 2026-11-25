@@ -4,9 +4,9 @@
 
 ## 安装 Skill
 
-1. 使用本仓库的[独立 Skill 1.3.15 完整目录](https://github.com/servforce/planly-agent-connect/tree/7d2baf9706098bf19543741162b4543695396554/skills/planly-integrated-planning-assistant)。若客户端从本地加载文件，检出链接中的提交，将整个 `skills/planly-integrated-planning-assistant/` 安装到客户端的技能目录。
-2. 保留 `SKILL.md`、`VERSION`、`config/`、`scripts/`、`agents/` 和 `references/`。确认客户端能发现 `planly-integrated-planning-assistant`。
-3. 已有安装时，先核对来源和 `VERSION`。同源、名称一致且版本相同或更新时直接复用。更新旧版或从 `planly-solver` 迁移时，保留已有的 Planly 连接。若来源或连接冲突，请用户确认要使用哪一项。
+1. 以本仓库 `main` 分支的[完整 Skill 目录](https://github.com/servforce/planly-agent-connect/tree/main/skills/planly-integrated-planning-assistant)为最新版。首次安装时，将整个 `skills/planly-integrated-planning-assistant/` 安装到客户端的技能目录。
+2. 已有同源安装时，将已安装的 Skill 与上述目录比对。内容一致就复用，有更新就同步完整目录。更新或从 `planly-solver` 迁移时沿用已有的 Planly 连接。若来源或连接冲突，请用户确认要使用哪一项。
+3. 确认客户端已加载最新版 `planly-integrated-planning-assistant`，可以读取随包的配置、脚本和参考文档。必要时按客户端提示重新加载。
 
 ## 接入 Planly
 

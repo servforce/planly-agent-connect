@@ -45,11 +45,10 @@ class IntegrationGuideTests(unittest.TestCase):
                 self.assertEqual(route_links(rows[0]), [guide])
         self.assertIn("(https://chatgpt.com/plugins)", (ROOT / guide).read_text())
 
-    def test_general_install_pins_the_complete_versioned_skill_directory(self):
-        version = (SKILL / "VERSION").read_text(encoding="utf-8").strip()
+    def test_general_install_uses_the_complete_skill_directory_on_main(self):
         guide = (ROOT / "docs/integrations/generic.md").read_text(encoding="utf-8")
-        pattern = (
-            rf"\[[^\]]*{re.escape(version)}[^\]]*\]\("
-            rf"https://github\.com/servforce/planly-agent-connect/tree/[0-9a-f]{{40}}/skills/{SKILL.name}\)"
-        )
-        self.assertRegex(guide, pattern)
+        install_section = guide.split("## 安装 Skill\n", 1)[1].split("\n## ", 1)[0]
+        links = re.findall(r"\]\((https://github\.com/servforce/planly-agent-connect/tree/[^)]+)\)", install_section)
+        self.assertEqual(links, [f"https://github.com/servforce/planly-agent-connect/tree/main/skills/{SKILL.name}"])
+        self.assertNotRegex(install_section, r"\b[vV]?\d+\.\d+\.\d+\b")
+        self.assertTrue((SKILL / "SKILL.md").is_file())
