@@ -34,6 +34,17 @@ class IntegrationGuideTests(unittest.TestCase):
                     section = guide.partition(heading)[2].split("\n## ", 1)[0]
                 self.assertIn("(../../README.zh-CN.md#验证连接)", section)
 
+    def test_chatgpt_web_and_desktop_share_the_marketplace_route(self):
+        guide = "docs/integrations/chatgpt.md"
+        for filename, clients in (("README.md", ("web", "desktop")), ("README.zh-CN.md", ("网页端", "桌面端"))):
+            with self.subTest(filename=filename):
+                rows = [row for row in (ROOT / filename).read_text().splitlines() if row.startswith("| ChatGPT |")]
+                self.assertEqual(len(rows), 1)
+                for client in clients:
+                    self.assertIn(client, rows[0].lower())
+                self.assertEqual(route_links(rows[0]), [guide])
+        self.assertIn("(https://chatgpt.com/plugins)", (ROOT / guide).read_text())
+
     def test_general_install_pins_the_complete_versioned_skill_directory(self):
         version = (SKILL / "VERSION").read_text(encoding="utf-8").strip()
         guide = (ROOT / "docs/integrations/generic.md").read_text(encoding="utf-8")

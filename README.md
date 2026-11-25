@@ -14,13 +14,12 @@ Match the platform and client to one row. If no dedicated row matches, use gener
 
 | Agent platform | Client | Recommended setup | Guide (in Chinese) |
 | --- | --- | --- | --- |
-| ChatGPT | Desktop app | Enable the Planly plugin in the plugin directory and use its built-in connection. | [Desktop plugin](docs/integrations/chatgpt.md#桌面插件) |
-| ChatGPT | Web | In the Plugins directory, select a Planly plugin available to your account that supports web use. Install it and authorize access. | [Web setup](docs/integrations/chatgpt.md#网页端连接) |
+| ChatGPT | Web or desktop app | Install **Planly** from the ChatGPT Plugins directory and authorize its built-in connection. | [ChatGPT plugin](docs/integrations/chatgpt.md) |
 | WorkBuddy | Desktop app | Open the **Planly Planning Assistant** Buddy app and use its built-in connector. | [Buddy app](docs/integrations/workbuddy.md) |
 | Codex | Local CLI or IDE extension | Install the standalone Planly Skill and configure MCP with its bundled Codex script. | [Codex](docs/integrations/codex.md) |
 | Other platform or client | Supports Skills, Streamable HTTP MCP, and compatible OAuth | Install the standalone Planly Skill and register its MCP endpoint in the client. | [General setup](docs/integrations/generic.md) |
 
-Reuse components already installed for the selected route. For a plugin or app, confirm that the connection belongs to Planly. For a standalone installation, check that `planly-integrated-planning-assistant` meets the [version and source requirements](docs/integrations/generic.md#安装-skill), is loaded, and uses the MCP URL in its bundled `config/system-endpoint.json`. If the components are in place and the connection is authorized, go straight to [Verify the connection](#verify-the-connection).
+Reuse components already installed for the selected route. For a plugin or app, confirm that the connection belongs to Planly. For a standalone installation, check that `planly-integrated-planning-assistant` meets the [version and source requirements](docs/integrations/generic.md#安装-skill), is loaded, and uses the MCP URL in its bundled `config/system-endpoint.json`. If the components are in place and the authorized connection exposes the credit balance tool in this conversation, go straight to [Verify the connection](#verify-the-connection).
 
 Follow the selected guide for any missing steps. If several connections could belong to the intended account, confirm which one to use. When the user needs to click or authorize access, give the exact menu or button. If the required entry is unavailable, report which entry or permission is missing.
 
