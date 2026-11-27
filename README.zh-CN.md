@@ -21,7 +21,7 @@ Planly 为现场服务、物流运输和员工排班三类场景提供规划求�
 | Codex | 本地 CLI、IDE 扩展 | 安装独立 Planly Skill，用随包的 Codex 脚本配置 MCP。 | [Codex](docs/integrations/codex.md) |
 | 其他平台或运行端 | 支持 Skill、Streamable HTTP MCP 和兼容 OAuth | 安装独立 Planly Skill，在客户端登记其 MCP 地址。 | [通用接入](docs/integrations/generic.md) |
 
-复用所选方式已有的组件。使用插件或应用时，确认连接属于 Planly。独立安装时，按[安装说明](docs/integrations/generic.md#安装-skill)从本仓库的 `main` 分支安装或更新 `planly-integrated-planning-assistant` 到最新版。确认客户端已加载该 Skill，再按随包的 `config/system-endpoint.json` 核对 MCP 地址。组件齐备、连接已授权，且当前会话能调用积分查询工具时，直接[验证连接](#验证连接)。
+复用所选方式已有的组件。使用插件或应用时，确认连接属于 Planly。独立安装时，按[安装说明](docs/integrations/generic.md#安装-skill)从本仓库的 `main` 分支安装或更新 `planly-integrated-planning-assistant` 到最新版。确认客户端已加载该 Skill，再按随包的 `config/system-endpoint.json` 核对 MCP 地址。已有 `gateway` 指向该地址时直接复用，新建连接命名为 `planly`。组件齐备、连接已授权，且当前会话能调用积分查询工具时，直接[验证连接](#验证连接)。
 
 按所选手册补齐缺项。若有多个连接且无法确定目标账号，先向用户确认应使用哪个连接。需要用户点击或授权时，给出具体菜单或按钮。当前工作区没有对应入口时，指出缺少的入口或权限。
 

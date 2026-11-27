@@ -45,6 +45,11 @@ class IntegrationGuideTests(unittest.TestCase):
                 self.assertEqual(route_links(rows[0]), [guide])
         self.assertIn("(https://chatgpt.com/plugins)", (ROOT / guide).read_text())
 
+    def test_codex_login_uses_the_reported_connection_name(self):
+        guide = (ROOT / "docs/integrations/codex.md").read_text(encoding="utf-8")
+        self.assertIn("`server_name`", guide)
+        self.assertIn("`codex mcp login planly --scopes gateway:mcp,offline_access`", guide)
+
     def test_general_install_uses_the_complete_skill_directory_on_main(self):
         guide = (ROOT / "docs/integrations/generic.md").read_text(encoding="utf-8")
         install_section = guide.split("## 安装 Skill\n", 1)[1].split("\n## ", 1)[0]
