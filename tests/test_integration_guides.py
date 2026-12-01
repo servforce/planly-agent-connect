@@ -20,7 +20,7 @@ class IntegrationGuideTests(unittest.TestCase):
         self.assertTrue(routes)
         self.assertEqual(routes, route_links(chinese))
         for readme in (english, chinese):
-            self.assertIn("`gateway.credits.get_me`", readme)
+            self.assertIn("`planly.credits.get`", readme)
             self.assertIn("`available_credits`", readme)
         self.assertIn("## 验证连接\n", chinese)
         for route in routes:

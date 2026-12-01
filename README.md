@@ -31,6 +31,6 @@ If authorization is required, ask the user to register or sign in on the Planly 
 
 ## Verify the connection
 
-Find `gateway.credits.get_me` in the current Planly connection and call it with `{}` using the tool name shown by the client. When the call succeeds and returns a numeric `available_credits`, report the balance and finish setup. Zero is a valid balance. If the tool is missing, the call fails, or the balance is missing, tell the user where verification stopped.
+Find `planly.credits.get` in the current Planly connection and call it with `{}` using the tool name shown by the client. When the call succeeds and returns a numeric `available_credits`, report the balance and finish setup. Zero is a valid balance. If the tool is missing, the call fails, or the balance is missing, tell the user where verification stopped.
 
 [Maintainer notes](CONTRIBUTING.md)
