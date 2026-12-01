@@ -5,53 +5,33 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "planly-integrated-planning-assistant"
-
-
-def route_links(readme):
-    rows = (line for line in readme.splitlines() if line.startswith("|"))
-    return [link for row in rows for link in re.findall(r"\]\((docs/integrations/[^)]+)\)", row)]
+GUIDE = ROOT / "CONNECT.md"
 
 
 class IntegrationGuideTests(unittest.TestCase):
-    def test_both_languages_route_to_the_same_guides_and_balance_check(self):
-        english = (ROOT / "README.md").read_text(encoding="utf-8")
-        chinese = (ROOT / "README.zh-CN.md").read_text(encoding="utf-8")
-        routes = route_links(english)
-        self.assertTrue(routes)
-        self.assertEqual(routes, route_links(chinese))
-        for readme in (english, chinese):
-            self.assertIn("`planly.credits.get`", readme)
-            self.assertIn("`available_credits`", readme)
-        self.assertIn("## 验证连接\n", chinese)
-        for route in routes:
-            with self.subTest(route=route):
-                filename, _, anchor = route.partition("#")
-                guide = (ROOT / filename).read_text(encoding="utf-8")
-                section = guide
-                if anchor:
-                    heading = "## " + anchor + "\n"
-                    self.assertIn(heading, guide)
-                    section = guide.partition(heading)[2].split("\n## ", 1)[0]
-                self.assertIn("(../../README.zh-CN.md#验证连接)", section)
-
-    def test_chatgpt_web_and_desktop_share_the_marketplace_route(self):
-        guide = "docs/integrations/chatgpt.md"
-        for filename, clients in (("README.md", ("web", "desktop")), ("README.zh-CN.md", ("网页端", "桌面端"))):
+    def test_both_readmes_link_to_the_guide_and_include_a_copyable_prompt(self):
+        public_url = f"https://raw.githubusercontent.com/servforce/planly-agent-connect/main/{GUIDE.name}"
+        for filename in ("README.md", "README.zh-CN.md"):
             with self.subTest(filename=filename):
-                rows = [row for row in (ROOT / filename).read_text().splitlines() if row.startswith("| ChatGPT |")]
-                self.assertEqual(len(rows), 1)
-                for client in clients:
-                    self.assertIn(client, rows[0].lower())
-                self.assertEqual(route_links(rows[0]), [guide])
-        self.assertIn("(https://chatgpt.com/plugins)", (ROOT / guide).read_text())
+                readme = (ROOT / filename).read_text(encoding="utf-8")
+                self.assertIn(f"]({GUIDE.name})", readme)
+                self.assertRegex(readme, rf"(?m)^```text\n.+\n{re.escape(public_url)}\n```$")
 
-    def test_codex_login_uses_the_reported_connection_name(self):
-        guide = (ROOT / "docs/integrations/codex.md").read_text(encoding="utf-8")
-        self.assertIn("`server_name`", guide)
-        self.assertIn("`codex mcp login planly --scopes gateway:mcp,offline_access`", guide)
+    def test_guide_verifies_the_connection_by_querying_available_credits(self):
+        guide = GUIDE.read_text(encoding="utf-8")
+        self.assertIn("](#验证连接)", guide)
+        verification = guide.partition("## 验证连接\n")[2]
+        self.assertRegex(verification, r"主动查询[^。]*可用积分")
+        self.assertIn("0", verification)
 
-    def test_general_install_uses_the_complete_skill_directory_on_main(self):
-        guide = (ROOT / "docs/integrations/generic.md").read_text(encoding="utf-8")
+    def test_skill_specifies_how_to_query_the_balance(self):
+        skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("`planly.credits.get`", skill)
+        self.assertIn("`{}`", skill)
+        self.assertIn("`available_credits`", skill)
+
+    def test_install_uses_the_complete_skill_directory_on_main(self):
+        guide = GUIDE.read_text(encoding="utf-8")
         install_section = guide.split("## 安装 Skill\n", 1)[1].split("\n## ", 1)[0]
         links = re.findall(r"\]\((https://github\.com/servforce/planly-agent-connect/tree/[^)]+)\)", install_section)
         self.assertEqual(links, [f"https://github.com/servforce/planly-agent-connect/tree/main/skills/{SKILL.name}"])

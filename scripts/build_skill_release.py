@@ -25,8 +25,6 @@ PUBLIC_FILES = (
     "references/parameter-building.md",
     "references/result-explanation.md",
     "references/scenario-analysis.md",
-    "scripts/check_gateway_pat.py",
-    "scripts/configure_codex_gateway_mcp.py",
 )
 
 
