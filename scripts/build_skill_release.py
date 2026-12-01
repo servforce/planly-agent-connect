@@ -21,6 +21,7 @@ PUBLIC_FILES = (
     "assets/logo.png",
     "config/oauth-client.json",
     "config/system-endpoint.json",
+    "references/job-follow-up.md",
     "references/parameter-building.md",
     "references/result-explanation.md",
     "references/scenario-analysis.md",
