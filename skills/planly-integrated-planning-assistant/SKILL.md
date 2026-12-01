@@ -14,6 +14,7 @@ metadata:
 用户要求接入或验证 Planly 时，用 `{}` 调用 `planly.credits.get`。如果客户端提示需要 OAuth 授权，请用户完成授权后继续查询。
 如果返回的 `available_credits` 为数值，告诉用户可用积分，接入即完成。余额为 0 也表示成功。
 如果客户端缺少该工具、调用失败或未返回数值余额，说明验证停在哪一步。
+如果确认当前客户端尚未配置 Planly MCP 连接，或服务地址有误，请按[公开接入指南](https://raw.githubusercontent.com/servforce/planly-agent-connect/main/CONNECT.md)完成配置后重试。
 
 ## 查询场景、积分和任务
 
