@@ -2,15 +2,20 @@
 
 [English](README.md) · **简体中文**
 
-本仓库是智能体接入 Planly 的公开入口，提供[接入指南](CONNECT.md)和配套的 [Planly Skill](skills/planly-integrated-planning-assistant/)。
+Planly 是一个面向 AI 智能体的智能规划平台，专注于运用运筹学解决企业业务中的资源分配、任务指派、路径选择、排序与时间安排等规划问题。
 
-Planly 是一项规划求解服务，可以根据业务数据和约束生成现场服务派工方案、运输路线或员工排班表。
+本仓库提供接入指南和配套技能，帮助你把 Planly 接入常用的智能体。接入后，你可以用自然语言描述规划需求，并在对话中查看结果。
 
-## 复制给智能体
+## 如何接入 Planly
 
 ```text
-我想在当前对话中用 Planly 做规划，请按下面的指南帮我完成接入。
-https://raw.githubusercontent.com/servforce/planly-agent-connect/main/CONNECT.md
+请按这份指南帮我接入 Planly 规划助理。
+https://raw.githubusercontent.com/servforce/planly-agent-connect/main/connect.md
 ```
+
+## 仓库内容
+
+- [接入指南](connect.md) 说明如何安装技能、连接 Planly 并验证连接。
+- [Planly 规划助理 Skill](skills/planly-integrated-planning-assistant/) 指导智能体准备业务数据、提交规划任务和解释结果。
 
 [仓库维护说明](CONTRIBUTING.md)

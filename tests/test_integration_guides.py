@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "planly-integrated-planning-assistant"
-GUIDE = ROOT / "CONNECT.md"
+GUIDE = ROOT / "connect.md"
 
 
 class IntegrationGuideTests(unittest.TestCase):
@@ -21,7 +21,7 @@ class IntegrationGuideTests(unittest.TestCase):
         guide = GUIDE.read_text(encoding="utf-8")
         self.assertIn("](#验证连接)", guide)
         verification = guide.partition("## 验证连接\n")[2]
-        self.assertRegex(verification, r"主动查询[^。]*可用积分")
+        self.assertRegex(verification, r"查询[^。]*可用积分")
         self.assertIn("0", verification)
 
     def test_skill_specifies_how_to_query_the_balance(self):

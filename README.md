@@ -2,15 +2,22 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-This repository provides a public [setup guide (in Chinese)](CONNECT.md) and the [Planly Skill](skills/planly-integrated-planning-assistant/) for connecting your agent to Planly.
+Planly uses your business data and constraints to plan field service assignments, transport routes, or staff schedules. This repository provides the setup guide and skill you need to use Planly with your existing agent.
 
-Planly is a planning service that uses business data and constraints to assign field service jobs, plan transport routes, or build staff schedules.
+## Scheduling next week’s shifts
 
-## Paste this into your agent’s chat
+Tell your agent how many people your store needs on each shift and when each employee can work. Your agent asks for any missing details, then uses Planly to generate the schedule. In the same chat, you can ask who is working a particular shift or request a new schedule if your requirements change.
+
+## Connect your agent to Planly
 
 ```text
-I'd like to plan my work with Planly in this chat, so please follow the guide below to connect this agent.
-https://raw.githubusercontent.com/servforce/planly-agent-connect/main/CONNECT.md
+Please follow this guide to connect my agent to Planly.
+https://raw.githubusercontent.com/servforce/planly-agent-connect/main/connect.md
 ```
+
+## In this repository
+
+- The [setup guide (in Chinese)](connect.md) explains how to install the skill, connect to Planly, and verify the connection.
+- The [Planly planning assistant skill](skills/planly-integrated-planning-assistant/) guides your agent through preparing data, submitting planning jobs, and explaining the results.
 
 [Maintainer notes](CONTRIBUTING.md)
