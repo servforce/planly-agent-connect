@@ -6,12 +6,13 @@ Planly 是一个面向 AI 智能体的智能规划平台，专注于运用运筹
 
 ## 安装 Skill
 
-从本仓库 `main` 分支获取[完整 Skill 目录](https://github.com/servforce/planly-agent-connect/tree/main/skills/planly-integrated-planning-assistant)。
+先检查是否已安装 `planly-integrated-planning-assistant`。
 
-- 首次安装时，将整个 `skills/planly-integrated-planning-assistant/` 复制到技能目录。
-- 已安装同名 Skill 时，先核对来源。若来自本仓库，内容一致就直接使用，有更新则同步完整目录。若来源冲突，请用户确认使用哪一份。
+- 尚未安装时，从本仓库 `main` 分支安装[完整的 Skill 目录](https://github.com/servforce/planly-agent-connect/tree/main/skills/planly-integrated-planning-assistant)。
+- 已从本仓库安装时，内容一致即可沿用，有更新则同步完整目录。
+- 已有同名 Skill，但来源不同或无法确认时，请用户确认使用哪一份。
 
-如需重新加载，按提示操作。需要用户操作时，指出具体菜单或按钮。完成后确认当前会话已加载 Planly Skill。
+安装或更新后，按需重新加载，并确认会话中可以使用 Planly Skill。
 
 ## 配置 Planly MCP 连接
 
