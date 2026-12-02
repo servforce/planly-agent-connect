@@ -9,7 +9,7 @@ Planly 是一个面向 AI 智能体的智能规划平台，专注于运用运筹
 ## 如何接入 Planly
 
 ```text
-请按这份指南帮我接入 Planly 规划助理。
+请按照这份指南帮我接入 Planly 规划服务。
 https://raw.githubusercontent.com/servforce/planly-agent-connect/main/connect.md
 ```
 
