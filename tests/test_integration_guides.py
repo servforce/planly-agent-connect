@@ -53,3 +53,22 @@ class IntegrationGuideTests(unittest.TestCase):
         self.assertEqual(links, [f"https://github.com/servforce/planly-agent-connect/tree/main/skills/{SKILL.name}"])
         self.assertNotRegex(install_section, r"\b[vV]?\d+\.\d+\.\d+\b")
         self.assertTrue((SKILL / "SKILL.md").is_file())
+
+    def test_skill_metadata_matches_directory_and_version(self):
+        version = (SKILL / "VERSION").read_text(encoding="utf-8").strip()
+        lines = (SKILL / "SKILL.md").read_text(encoding="utf-8").splitlines()
+        self.assertIn(f"name: {SKILL.name}", lines)
+        self.assertIn(f'  version: "{version}"', lines)
+
+    def test_skill_resolves_addresses_before_requesting_choices(self):
+        skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+
+        self.assertLess(
+            skill.index("planly.addresses.geocode_batch"),
+            skill.index("planly.ui.prepare_choice_card"),
+        )
+        self.assertIn("即使返回多个候选，也直接采用唯一明确匹配的地址", skill)
+        self.assertIn("将规范地址和坐标写回对应地点", skill)
+        self.assertIn("只为仍有歧义的原地址建单选组", skill)
+        self.assertIn("只请用户补充该地点的文本地址信息", skill)
+        self.assertIn("唯一候选的门牌、城市与原地址冲突时", skill)
